@@ -11,8 +11,8 @@ android {
         applicationId = "com.musfira.smsai"
         minSdk = 28          // Android 9.0
         targetSdk = 34
-        versionCode = 4      // Har update par +1 karein
-        versionName = "1.3.0"
+        versionCode = 5      // Har update par +1 karein
+        versionName = "1.4.0"
     }
 
     signingConfigs {
