@@ -1,0 +1,120 @@
+name: Test, build and release (Android + Desktop)
+
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", "desktop/**", "docs/app/**", "docs/assets/**", "tests/**", "build.gradle.kts", "settings.gradle.kts", "gradle.properties", ".github/workflows/release.yml"]
+  pull_request:
+    paths: ["docs/app/**", "tests/**", "app/**", "desktop/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests (core logic)
+        run: node --test tests/core.test.js
+      - name: UI smoke test (real page in jsdom)
+        run: |
+          npm install --no-save --no-audit --no-fund jsdom
+          JSDOM_DIR="$PWD" node tests/ui.smoke.js
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Decode keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "KEYSTORE_BASE64 secret missing"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+      - name: Build signed release APK
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: gradle :app:assembleRelease --no-daemon
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk GirlfriendAutomate.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: GirlfriendAutomate.apk
+
+  desktop:
+    needs: test
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            file: GirlfriendAutomate-Windows.exe
+          - os: macos-latest
+            file: GirlfriendAutomate-macOS.dmg
+          - os: ubuntu-latest
+            file: GirlfriendAutomate-Linux.AppImage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bundle the web app into the desktop shell
+        shell: bash
+        run: |
+          cp -R docs/app desktop/app
+          cp -R docs/assets desktop/assets
+          rm -f desktop/app/sw.js
+      - name: Build installer
+        shell: bash
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: desktop/dist/${{ matrix.file }}
+
+  release:
+    needs: [android, desktop]
+    if: ${{ always() && needs.android.result == 'success' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          cat > notes.md <<'NOTES'
+          Signed Android APK plus desktop installers (Windows, macOS, Linux), built publicly by GitHub Actions.
+
+          - Android: GirlfriendAutomate.apk (Android 9+)
+          - Windows: GirlfriendAutomate-Windows.exe
+          - macOS: GirlfriendAutomate-macOS.dmg (first launch: right-click, Open)
+          - Linux: GirlfriendAutomate-Linux.AppImage
+          - iPhone/iPad and any browser: https://musman550.github.io/girlfriend-automate/app/
+          NOTES
+          gh release create "v1.4.${{ github.run_number }}" out/* --repo "${{ github.repository }}" \
+            --title "Girlfriend Automate v1.4.${{ github.run_number }}" --notes-file notes.md

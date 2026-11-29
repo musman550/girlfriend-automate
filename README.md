@@ -1,116 +1,114 @@
 <div align="center">
 
+<img src="docs/assets/logo.svg" width="96" alt="Girlfriend Automate logo">
+
 # Girlfriend Automate
 
-**The open-source AI SMS auto-reply assistant for Android. Busy at work, studying or driving? Your AI keeps the chat warm, and always says it is an AI.**
+**Busy? Keep the chat warm and stay honest. An open-source AI reply assistant for Android, iPhone, Windows, macOS, Linux and the web, always labelled as AI.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Android 9+](https://img.shields.io/badge/Android-9%2B-3DDC84.svg)](#requirements)
-[![Open source AI](https://img.shields.io/badge/AI-Groq%20%7C%20Gemini-blue.svg)](#which-ai-models-does-it-use)
+[![Android 9+](https://img.shields.io/badge/Android-9%2B-3DDC84.svg)](#download)
+[![Web app](https://img.shields.io/badge/Web%20app-live-4f46e5.svg)](https://musman550.github.io/girlfriend-automate/app/)
 [![Latest release](https://img.shields.io/github/v/release/musman550/girlfriend-automate)](../../releases/latest)
 
-[Download the APK](../../releases/latest) · [Website](https://musman550.github.io/girlfriend-automate/) · [Report a bug](../../issues)
+[**Open the web app**](https://musman550.github.io/girlfriend-automate/app/) · [Website](https://musman550.github.io/girlfriend-automate/) · [Download](../../releases/latest) · [Report a bug](../../issues)
 
 </div>
 
 ## What is Girlfriend Automate?
 
-Girlfriend Automate is a free, MIT-licensed Android app that reads incoming SMS from the contacts **you choose**, writes a short, natural reply in **your** chat style using an AI model (Groq or Gemini), and sends it back by SMS. It works for a partner, friends, family or clients.
+Girlfriend Automate writes short, natural replies in **your** chat style using an AI model (Groq or Gemini) and labels every reply as AI. Use it for a partner, friends, family or clients.
 
-It is built on one rule: **the other person is never tricked.** Every reply starts with an intro you write yourself (for example, "Main Asad ka AI assistant hun, Asad abhi busy hain."). If your intro does not contain the word "AI", the app adds "(AI)" automatically.
+- **Android app:** reads SMS from contacts you choose and can reply automatically.
+- **Web app (Reply Studio):** paste a message, get drafts, copy or send. Works in every modern browser and installs on iPhone, iPad and desktop as an app.
+- **Desktop apps:** Windows, macOS and Linux builds of the same Reply Studio.
 
-> Why this exists: people get busy, and silence hurts. A clearly labelled AI assistant that says "I'm here, they'll reply soon" is kinder than leaving a message unanswered for hours.
+> The rule: **the other person is never tricked.** Every reply starts with an intro you write (for example, "Main Asad ka AI assistant hun, Asad abhi busy hain."). If your intro has no "AI" in it, the app adds "(AI)".
+
+## Download
+
+| Device | Get it | What you get |
+|---|---|---|
+| Any browser | [Open the web app](https://musman550.github.io/girlfriend-automate/app/) | Drafts, copy, SMS and WhatsApp share links, installable |
+| Android 9+ | [GirlfriendAutomate.apk](https://github.com/musman550/girlfriend-automate/releases/latest/download/GirlfriendAutomate.apk) | Everything, including background SMS auto-reply |
+| iPhone / iPad | [Web app, Add to Home Screen](https://musman550.github.io/girlfriend-automate/app/#install) | Drafts (Apple does not allow background SMS apps) |
+| Windows 10/11 | [GirlfriendAutomate-Windows.exe](https://github.com/musman550/girlfriend-automate/releases/latest/download/GirlfriendAutomate-Windows.exe) | Reply Studio |
+| macOS | [GirlfriendAutomate-macOS.dmg](https://github.com/musman550/girlfriend-automate/releases/latest/download/GirlfriendAutomate-macOS.dmg) | Reply Studio (first launch: right-click, Open) |
+| Linux | [GirlfriendAutomate-Linux.AppImage](https://github.com/musman550/girlfriend-automate/releases/latest/download/GirlfriendAutomate-Linux.AppImage) | Reply Studio |
+
+Installers are built publicly by GitHub Actions and are not signed by Apple or Microsoft, so your system may warn you once.
 
 ## Features
 
-- **Choose who gets replies**: type a name or number, or pick from your contacts. Each contact is a removable chip.
-- **Your style**: the AI reads recent chat history and matches your tone, in Roman Urdu, Hinglish, English or any language you write in.
-- **Custom intro and persona**: write any friendly intro you like. Your name is filled in with `{NAME}`.
-- **Approve mode**: get a notification with the draft and tap **Send** or **Ignore**.
-- **Urgent words**: messages containing words like "hospital" or "emergency" are never auto-answered. You get a notification instead.
-- **Stop words**: if the other person sends "stop", they are muted automatically.
-- **Natural timing**: random reply delay, cooldown between replies, hourly cap and optional active hours.
-- **Pause, Resume, Stop, Remove** controls on the main screen.
-- **Two AI providers with fallback**: if one fails or retires a model, the app switches model or provider on its own.
-- **Live model picker and API test**: no more "model not found" surprises.
-- **History screen** of every reply, skip and error.
-- **Private by design**: no analytics, no server of ours. Messages go only to the AI provider you pick.
-- **Dark and light mode**, Material 3 design.
+- Choose who gets replies (Android): type a name or number, or pick from contacts.
+- Your style: reads recent chat and matches your tone in Roman Urdu, Hinglish, English or Urdu script.
+- Custom intro and persona, with `{NAME}` for your name.
+- Approve mode, urgent words, stop words, reply delay, cooldown, hourly cap and active hours (Android).
+- Two AI providers with automatic fallback, live model picker and connection test.
+- History, export, dark and light mode, English and Roman Urdu interface.
+- Private by design: no accounts, no servers, no analytics. Keys stay on your device.
 
-## Install
+## Using the web app
 
-1. Open the [latest release](../../releases/latest) on your phone and download `GirlfriendAutomate.apk`.
-2. Allow "Install unknown apps" for your browser when Android asks (this is normal for apps outside the Play Store).
-3. Open the app, allow the SMS, Contacts and Notification permissions.
-4. Paste a free API key from [Groq](https://console.groq.com/keys) or [Google AI Studio](https://aistudio.google.com/apikey).
-5. Add a contact, write your name and intro, tap **Save**, then switch **Auto-reply ON**.
-6. In Android battery settings set the app to **Unrestricted** so it can reply in the background.
+1. Open [Reply Studio](https://musman550.github.io/girlfriend-automate/app/).
+2. In Settings paste a free key from [Groq](https://console.groq.com/keys) or [Google AI Studio](https://aistudio.google.com/apikey).
+3. Add your name and intro. Paste a message in Studio and press **Generate replies**.
 
-### Requirements
+## Using the Android app
 
-- Android 9.0 (API 28) or newer, with a SIM that can send SMS.
-- Internet connection and a free API key.
-- Normal SMS only. WhatsApp, Instagram and RCS "chat features" are not supported.
-- Standard SMS charges from your carrier apply to every reply.
+1. Download the APK, allow "Install unknown apps" once, open the app and allow SMS, Contacts and Notification permissions.
+2. Paste your API key, add a contact, write your name and intro, tap **Save**, then switch **Auto-reply ON**.
+3. In battery settings set the app to **Unrestricted** so it can reply in the background.
+
+Android only handles normal SMS. WhatsApp, Instagram and RCS "chat features" are not supported, and carrier SMS charges apply.
 
 ## Build from source
 
 ```bash
 git clone https://github.com/musman550/girlfriend-automate.git
 cd girlfriend-automate
-# open in Android Studio, or:
-gradle :app:assembleDebug
+node --test tests/core.test.js          # unit tests
+gradle :app:assembleDebug               # Android
+cd desktop && npm install && npm start  # desktop (copy docs/app and docs/assets into desktop/ first)
 ```
 
-Every push to `main` is built and signed by GitHub Actions and published under Releases.
+The web app is plain HTML, CSS and JavaScript in `docs/` (no build step) and is served by GitHub Pages.
 
 ## Which AI models does it use?
 
-Defaults are `openai/gpt-oss-20b` on Groq (an open-weight model, very fast) and `gemini-3.5-flash` on Gemini. Providers retire models often, so the app can list live models, pick a working one automatically and fall back to the other provider.
+Defaults are `openai/gpt-oss-20b` on Groq (an open-weight model, very fast) and `gemini-3.5-flash` on Gemini. Providers retire models often, so every client can list live models, pick a working one automatically and fall back to the other provider.
 
 ## Privacy and honesty
 
-- Your API key and settings stay on your phone.
-- Chat context is sent only to the AI provider you choose, to write the reply.
-- No ads, no tracking, no accounts. See [PRIVACY.md](PRIVACY.md).
-- **Please do not use this app to impersonate or deceive anyone.** The AI label is built in on purpose and the project will not add a way to remove it.
+- Keys and settings stay on your device. There is no server of ours.
+- Recent chat text goes only to the AI provider you choose, to write the reply. See [PRIVACY.md](PRIVACY.md).
+- **Please do not use this project to impersonate or deceive anyone.** The AI label is built in on purpose and will not be made optional.
 
 ## Self-maintaining project
 
-A weekly GitHub Action builds the app, checks that the default AI models still exist and opens a pull request with a fix if not, opens an issue if the build breaks, and posts AI-written improvement ideas. Dependabot keeps libraries current. Nothing is merged without a human review, because this app sends real SMS.
+Tests run on every change. A weekly GitHub Action builds the app, checks that default models still exist (opening a pull request if not), opens an issue if the build breaks and posts AI-written improvement ideas. Dependabot keeps libraries current. Nothing is merged without human review.
 
 ## FAQ
 
-**Is Girlfriend Automate free?**
-Yes. The app is free and MIT licensed. You only pay your carrier's SMS charges and, if you exceed free limits, your AI provider.
+**Is it free?** Yes. MIT licensed. You pay only carrier SMS charges and any AI usage beyond free limits.
 
-**Does it tell the other person that an AI is replying?**
-Yes. Every reply starts with your AI intro. The app forces the word "AI" to be present.
+**Does it tell the other person it is an AI?** Yes, every time. The AI label cannot be removed.
 
-**Can I use it for friends, family or customers instead of a partner?**
-Yes. It works for any contact you add.
+**Does it work on iPhone?** Yes, as a web app on your Home Screen. iOS does not allow background SMS apps, so you copy or send drafts yourself.
 
-**Does it work with WhatsApp?**
-No. It only handles normal SMS.
+**Can it auto-reply to SMS?** Yes, on Android 9 and newer with the native app.
 
-**Which Android versions are supported?**
-Android 9 (API 28) and above.
+**Does it work with WhatsApp?** The web app can open WhatsApp with a draft. Automatic WhatsApp replies are not supported.
 
-**Is my chat private?**
-The app has no server. Recent messages are sent to Groq or Gemini only when a reply is generated, under their terms.
+**Where are my keys stored?** Only on your device (browser storage or app-private storage).
 
-**Why does Android warn me when I install it?**
-The APK is signed but not distributed through the Play Store, which restricts SMS apps. Android shows the unknown-source prompt for every app installed this way.
+**An AI model stopped working. What now?** Open Settings, press **Live models** and pick one, or **Test connection**. The apps also try to switch models by themselves.
 
-**An AI model stopped working. What now?**
-Open the app, tap **Live models dekhein** and pick a model, or tap **API test**. The app also tries to pick a working model automatically.
-
-**How can I contribute?**
-See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports, translations and UI ideas are welcome.
+**How can I contribute?** See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Keywords
 
-AI SMS auto reply Android, automatic text message reply app, AI chat assistant for texting, auto responder for busy people, open source SMS bot, Groq Gemini Android app, Roman Urdu AI replies, relationship communication assistant, GPT-OSS Android.
+AI SMS auto reply Android, AI reply assistant, automatic text message reply app, AI texting assistant for iPhone and desktop, open source SMS bot, Groq Gemini app, Roman Urdu AI replies, relationship communication assistant, GPT-OSS.
 
 ## License
 

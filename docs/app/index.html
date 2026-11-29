@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reply Studio - Girlfriend Automate | AI reply drafts, always labelled as AI</title>
+<meta name="description" content="Free web app that writes short AI reply drafts for your messages in your style. Bring your own Groq or Gemini key. Works on iPhone, Android, Windows, Mac and Linux.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GF Automate">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34"><span>Girlfriend Automate<small>Reply Studio</small></span></a>
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" data-tab="studio" aria-selected="true" data-i18n="tabStudio">Studio</button>
+    <button class="tab" role="tab" data-tab="settings" aria-selected="false" data-i18n="tabSettings">Settings</button>
+    <button class="tab" role="tab" data-tab="history" aria-selected="false" data-i18n="tabHistory">History</button>
+    <button class="tab" role="tab" data-tab="install" aria-selected="false" data-i18n="tabInstall">Get the app</button>
+    <button class="tab" role="tab" data-tab="help" aria-selected="false" data-i18n="tabHelp">Help</button>
+  </nav>
+  <div class="tools">
+    <button class="icon-btn" id="langBtn" type="button" aria-label="Change language">EN</button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Change theme">Auto</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- STUDIO -->
+  <section class="panel active" id="panel-studio" role="tabpanel">
+    <h1 data-i18n="studioTitle">Reply Studio</h1>
+    <p class="lead" data-i18n="studioLead">Paste the message you received. Get short reply drafts in your style. You choose what to send.</p>
+    <div class="banner warn" id="noKey" hidden><span data-i18n="noKeyBanner">Add your free Groq or Gemini API key first.</span> <button class="btn sm ghost" id="goSettings" type="button" data-i18n="openSettings">Open Settings</button></div>
+    <div class="card">
+      <label for="incoming" data-i18n="incomingLabel">Their message</label>
+      <textarea id="incoming" rows="3" data-i18n-ph="incomingPh" placeholder="e.g. Kahan ho? Reply nahi kar rahe"></textarea>
+      <div class="banner err" id="urgentWarn" hidden role="alert" style="margin-top:10px" data-i18n="urgentWarn">This looks urgent. Please reply yourself.</div>
+      <label for="chat" data-i18n="chatLabel">Recent chat (optional, helps copy your style)</label>
+      <textarea id="chat" rows="4" data-i18n-ph="chatPh" placeholder="Me: kya kar rahe ho?&#10;Them: bas ghar pe hun"></textarea>
+      <div class="row">
+        <div><label for="tone" data-i18n="toneLabel">Tone</label><select id="tone"></select></div>
+        <div><label for="language" data-i18n="langLabel">Reply language</label><select id="language"></select></div>
+        <div><label for="count" data-i18n="countLabel">Options</label><select id="count"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
+      </div>
+      <div class="actions"><button class="btn" id="generateBtn" type="button" data-i18n="generate">Generate replies</button></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <p class="hint" data-i18n="labelNote">Every draft starts with your AI intro. This is always on, so the other person knows an AI helped.</p>
+    </div>
+    <div class="results" id="results" aria-live="polite"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="panel" id="panel-settings" role="tabpanel">
+    <h1 data-i18n="settingsTitle">Settings</h1>
+    <p class="lead" data-i18n="settingsLead">Your keys stay in this browser. They are sent only to the AI provider you choose.</p>
+    <div class="card">
+      <h2 data-i18n="aiEngine">AI engine</h2>
+      <div class="check"><input type="radio" name="provider" id="provGroq" value="groq"><label for="provGroq" style="margin:0">Groq (fast, free tier)</label></div>
+      <div class="check"><input type="radio" name="provider" id="provGemini" value="gemini"><label for="provGemini" style="margin:0">Google Gemini (free tier)</label></div>
+      <label for="groqKey">Groq API key</label>
+      <div class="inline"><input type="password" id="groqKey" autocomplete="off" spellcheck="false" placeholder="gsk_..."><button class="icon-btn vis" type="button" data-for="groqKey" aria-label="Show or hide key">Show</button></div>
+      <p class="hint"><a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a></p>
+      <label for="geminiKey">Gemini API key</label>
+      <div class="inline"><input type="password" id="geminiKey" autocomplete="off" spellcheck="false" placeholder="AIza..."><button class="icon-btn vis" type="button" data-for="geminiKey" aria-label="Show or hide key">Show</button></div>
+      <p class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
+      <label for="model" data-i18n="modelLabel">Model (for the selected engine)</label>
+      <input type="text" id="model" autocomplete="off" spellcheck="false">
+      <div class="actions"><button class="btn ghost sm" id="modelsBtn" type="button" data-i18n="liveModels">Live models</button><button class="btn ghost sm" id="testBtn" type="button" data-i18n="testApi">Test connection</button></div>
+      <div id="modelListWrap"></div>
+      <div class="check"><input type="checkbox" id="fallback"><label for="fallback" style="margin:0" data-i18n="fallbackLabel">If one engine fails, try the other (needs both keys)</label></div>
+      <div class="check"><input type="checkbox" id="remember"><label for="remember" style="margin:0" data-i18n="rememberLabel">Remember keys on this device (otherwise only until you close the tab)</label></div>
+      <div class="status" id="settingsStatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="styleTitle">Your style</h2>
+      <label for="ownerName" data-i18n="nameLabel">Your name</label>
+      <input type="text" id="ownerName" autocomplete="name" placeholder="Asad">
+      <label for="intro" data-i18n="introLabel">Intro for every reply (write anything; use {NAME} for your name)</label>
+      <textarea id="intro" rows="2"></textarea>
+      <p class="hint"><span data-i18n="introPreview">Preview:</span> <strong id="introPreview"></strong></p>
+      <p class="hint" data-i18n="introRule">If your intro does not contain the word AI, "(AI)" is added automatically.</p>
+      <label for="notes" data-i18n="notesLabel">Extra style notes (optional)</label>
+      <textarea id="notes" rows="3" placeholder="e.g. I use short words, 'yaar' a lot, never use emojis"></textarea>
+      <label for="urgentWords" data-i18n="urgentLabel">Urgent words (the app will warn you to reply yourself)</label>
+      <input type="text" id="urgentWords">
+    </div>
+    <div class="card">
+      <h2 data-i18n="dataTitle">Your data</h2>
+      <div class="actions">
+        <button class="btn ghost sm" id="exportSettingsBtn" type="button" data-i18n="exportSettings">Export settings (no keys)</button>
+        <button class="btn danger sm" id="clearKeysBtn" type="button" data-i18n="clearKeys">Clear API keys</button>
+        <button class="btn danger sm" id="eraseBtn" type="button" data-i18n="eraseAll">Erase everything</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel" id="panel-history" role="tabpanel">
+    <h1 data-i18n="historyTitle">History</h1>
+    <p class="lead" data-i18n="historyLead">Saved only on this device.</p>
+    <div class="card">
+      <div id="historyList"></div>
+      <div class="actions"><button class="btn ghost sm" id="exportHistoryBtn" type="button" data-i18n="exportHistory">Export</button><button class="btn danger sm" id="clearHistoryBtn" type="button" data-i18n="clearHistory">Clear history</button></div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="panel" id="panel-install" role="tabpanel">
+    <h1 data-i18n="installTitle">Get the app on every device</h1>
+    <p class="lead" data-i18n="installLead">Same assistant, everywhere. Pick your device.</p>
+    <div class="grid" id="platforms">
+      <div class="plat" data-os="android"><h3>Android</h3><p data-i18n="pAndroid">Native app that can auto-reply to SMS in the background.</p><a class="btn sm" id="dlAndroid" href="#">Download APK</a></div>
+      <div class="plat" data-os="ios"><h3>iPhone / iPad</h3><p data-i18n="pIos">Install this web app: tap Share, then Add to Home Screen. Apple does not allow background SMS apps, so on iPhone you copy or send drafts yourself.</p><button class="btn sm ghost" id="installBtn2" type="button" data-i18n="howIos">How to install</button></div>
+      <div class="plat" data-os="windows"><h3>Windows</h3><p data-i18n="pWin">Installer for Windows 10 and 11.</p><a class="btn sm" id="dlWin" href="#">Download .exe</a></div>
+      <div class="plat" data-os="mac"><h3>macOS</h3><p data-i18n="pMac">Universal app for Apple Silicon and Intel. First time: right-click, Open.</p><a class="btn sm" id="dlMac" href="#">Download .dmg</a></div>
+      <div class="plat" data-os="linux"><h3>Linux</h3><p data-i18n="pLinux">AppImage: make it executable and run it.</p><a class="btn sm" id="dlLinux" href="#">Download AppImage</a></div>
+      <div class="plat" data-os="web"><h3>Any browser</h3><p data-i18n="pWeb">Install this page as an app (Chrome, Edge, Safari) or just keep using it here.</p><button class="btn sm" id="installBtn" type="button" hidden data-i18n="installNow">Install now</button><span class="pill" id="installNote"></span></div>
+    </div>
+    <div class="banner info" id="iosHow" hidden style="margin-top:14px" data-i18n="iosSteps">iPhone: open this page in Safari, tap the Share icon, choose "Add to Home Screen", then Add.</div>
+  </section>
+
+  <!-- HELP -->
+  <section class="panel" id="panel-help" role="tabpanel">
+    <h1 data-i18n="helpTitle">Help</h1>
+    <div class="card">
+      <h2>How does it work?</h2><p>You paste a message, the AI writes short drafts in your style, and you copy or send the one you like. Nothing is sent automatically from the web app.</p>
+      <h2>Is an API key required?</h2><p>Yes. Create a free key at Groq or Google AI Studio and paste it in Settings. The key never leaves your device except to call that provider.</p>
+      <h2>Is the AI label optional?</h2><p>No. It is always included so nobody is misled.</p>
+      <h2>Why did generation fail?</h2><p>Use Settings, Test connection. If a model was retired, press Live models and choose another. The app also tries to fix this itself.</p>
+      <h2>Auto-reply?</h2><p>Background auto-reply to SMS is only possible on Android with the native app. iPhone and desktop apps give you drafts.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>🌐 <a href="https://musfiraai.com/">musfiraai.com</a> <a href="https://www.youtube.com/@automatewithmusfiraai">YouTube</a> <a href="https://www.linkedin.com/in/musfira-ai-b3218b39b">LinkedIn</a> <a href="https://instagram.com/musma_n55">Instagram</a></p>
+  <p>MIT licensed. <a href="https://github.com/musman550/girlfriend-automate">Source</a> · Do not use this app to deceive anyone.</p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -7,3 +7,6 @@
 .DS_Store
 *.jks
 *.keystore
+__pycache__/
+node_modules/
+dist/
