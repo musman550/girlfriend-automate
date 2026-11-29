@@ -2,74 +2,487 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Girlfriend Automate - Open-source AI SMS auto-reply app for Android</title>
-<meta name="description" content="Girlfriend Automate is a free, open-source Android app that writes short, natural AI replies to SMS from contacts you choose, always labelled as AI. Android 9+, Groq and Gemini, MIT license.">
-<meta name="keywords" content="AI SMS auto reply, Android auto responder, automatic text reply app, AI texting assistant, open source SMS bot, Groq, Gemini, Roman Urdu, relationship communication assistant">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#4f46e5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14131a" media="(prefers-color-scheme: dark)">
+<title>Girlfriend Automate | Open-source AI SMS Auto-Reply for Android</title>
+<meta name="description" content="Girlfriend Automate is a free, MIT-licensed Android app that writes short, natural AI replies to SMS from contacts you choose, always labelled as AI. Android 9+, Groq and Gemini.">
+<meta name="keywords" content="AI SMS auto reply, Android auto responder, automatic text reply app, AI texting assistant, open source SMS bot, Groq, Gemini, Roman Urdu, Hinglish">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Musfira AI">
 <link rel="canonical" href="https://musman550.github.io/girlfriend-automate/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Girlfriend Automate - AI SMS auto-reply for busy people">
+<meta property="og:site_name" content="Girlfriend Automate">
+<meta property="og:title" content="Girlfriend Automate | AI SMS Auto-Reply for Busy People">
 <meta property="og:description" content="Busy? Your AI assistant keeps the chat warm and always says it is an AI. Free, open source, Android 9+.">
 <meta property="og:url" content="https://musman550.github.io/girlfriend-automate/">
-<meta name="twitter:card" content="summary">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Girlfriend Automate | AI SMS Auto-Reply">
+<meta name="twitter:description" content="Free, open-source, always-labelled AI SMS replies for Android.">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"SoftwareApplication","name":"Girlfriend Automate","operatingSystem":"Android 9+","applicationCategory":"CommunicationApplication","description":"Open-source Android app that sends short AI-written, clearly labelled replies to SMS from chosen contacts.","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/musman550/girlfriend-automate/releases/latest","codeRepository":"https://github.com/musman550/girlfriend-automate"},
+{"@type":"WebSite","@id":"https://musman550.github.io/girlfriend-automate/#website","url":"https://musman550.github.io/girlfriend-automate/","name":"Girlfriend Automate","inLanguage":"en"},
+{"@type":"SoftwareApplication","name":"Girlfriend Automate","operatingSystem":"Android 9+","applicationCategory":"CommunicationApplication","description":"Open-source Android app that sends short AI-written, clearly labelled replies to SMS from chosen contacts.","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/musman550/girlfriend-automate/releases/latest","codeRepository":"https://github.com/musman550/girlfriend-automate","author":{"@type":"Organization","name":"Musfira AI","url":"https://musfiraai.com/"}},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Is Girlfriend Automate free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is free and MIT licensed. You only pay your carrier's SMS charges and any AI provider usage beyond free limits."}},
 {"@type":"Question","name":"Does it tell the other person an AI is replying?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every reply starts with an intro you write, and the app forces the word AI to appear."}},
 {"@type":"Question","name":"Does it work with WhatsApp?","acceptedAnswer":{"@type":"Answer","text":"No. It handles normal SMS only."}},
-{"@type":"Question","name":"Which Android versions are supported?","acceptedAnswer":{"@type":"Answer","text":"Android 9 (API 28) and newer."}},
+{"@type":"Question","name":"Which devices and systems are supported?","acceptedAnswer":{"@type":"Answer","text":"The app runs on Android 9 (API 28) and newer. This website works in modern browsers on iPhone, iPad, Android, Windows, Mac and Linux."}},
 {"@type":"Question","name":"Is my chat private?","acceptedAnswer":{"@type":"Answer","text":"The app has no server. Recent messages go only to the AI provider you choose (Groq or Gemini) when a reply is generated."}}
-]}]}
+]}
+]}
 </script>
 <style>
-:root{--bg:#fff;--fg:#1c1b22;--muted:#5b5a66;--card:#f4f3ff;--brand:#4f46e5}
-@media (prefers-color-scheme:dark){:root{--bg:#14131a;--fg:#f2f1f8;--muted:#a9a7b8;--card:#1f1d2b}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
-main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
-h1{font-size:2.2rem;line-height:1.2;margin:.4em 0}h2{margin-top:2em}
-.tag{color:var(--muted);font-size:1.1rem}
-.btn{display:inline-block;background:var(--brand);color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600;margin:8px 8px 8px 0}
-.btn.alt{background:transparent;color:var(--brand);border:2px solid var(--brand)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:var(--card);border-radius:16px;padding:16px}
-details{background:var(--card);border-radius:12px;padding:12px 16px;margin:10px 0}summary{cursor:pointer;font-weight:600}
-a{color:var(--brand)}footer{margin-top:3em;color:var(--muted);font-size:.9rem}
+:root{
+  --bg:#ffffff;--bg2:#f6f5ff;--fg:#1c1b22;--muted:#5b5a66;--card:#ffffff;--line:#e4e2f0;
+  --brand:#4f46e5;--brand-2:#7c3aed;--brand-fg:#ffffff;--ok:#16a34a;--code:#ebeaf7;--shadow:0 10px 30px rgba(30,27,75,.08);
+  --r:16px;--maxw:1120px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f0e15;--bg2:#17161f;--fg:#f2f1f8;--muted:#a9a7b8;--card:#1c1b26;--line:#2d2b3d;--brand:#8b84ff;--brand-2:#a78bfa;--brand-fg:#0f0e15;--ok:#4ade80;--code:#2a2839;--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--fg);overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+img,svg,video{max-width:100%;height:auto;display:block}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--brand);color:var(--brand-fg);padding:8px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+section{padding:clamp(48px,7vw,88px) 0}
+.alt{background:var(--bg2)}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.6rem);letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,3.6vw,2.4rem);letter-spacing:-.01em}
+h3{font-size:1.15rem}
+p{margin:0 0 1em}
+.lead{font-size:clamp(1.05rem,2.2vw,1.2rem);color:var(--muted);max-width:60ch}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:12px}
+
+/* header */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{font-weight:800;text-decoration:none;color:var(--fg);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.nav{display:flex;gap:18px;align-items:center}
+.nav a{text-decoration:none;color:var(--muted);font-size:.95rem;font-weight:500}
+.nav a:hover{color:var(--fg)}
+.nav{display:none}
+.nav .cta{display:none}
+.menu-btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;width:44px;height:44px;display:inline-grid;place-items:center;cursor:pointer}
+.menu-btn svg{width:22px;height:22px}
+.mobile-nav{display:none;border-top:1px solid var(--line);background:var(--bg)}
+.mobile-nav.open{display:block}
+.mobile-nav a{display:block;padding:14px 20px;text-decoration:none;color:var(--fg);border-bottom:1px solid var(--line)}
+@media (min-width:860px){
+  .menu-btn{display:none}
+  .nav{display:flex}
+  .nav .cta{display:inline-flex}
+  .mobile-nav{display:none!important}
+}
+
+/* buttons */
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600;border:2px solid var(--brand);background:var(--brand);color:var(--brand-fg);transition:transform .15s ease,box-shadow .15s ease;cursor:pointer;font-size:1rem}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn.alt{background:transparent;color:var(--brand)}
+.btn.small{min-height:40px;padding:8px 16px;font-size:.92rem}
+
+/* hero */
+.hero{padding-top:clamp(40px,8vw,96px);background:radial-gradient(1200px 500px at 80% -10%,color-mix(in srgb,var(--brand) 18%,transparent),transparent 70%),var(--bg)}
+.hero-grid{display:grid;gap:40px;align-items:center;grid-template-columns:1fr}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;list-style:none;padding:0}
+.badges li{font-size:.85rem;padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--card)}
+.hero-art{display:flex;justify-content:center}
+@media (min-width:920px){.hero-grid{grid-template-columns:1.1fr .9fr}}
+
+/* phone mock */
+.phone{width:min(280px,78vw);aspect-ratio:9/19.5;background:#0b0b10;border-radius:44px;padding:12px;box-shadow:var(--shadow),inset 0 0 0 2px #2a2a33;position:relative}
+.phone .screen{background:#f2f2f7;color:#111;border-radius:34px;height:100%;overflow:hidden;display:flex;flex-direction:column;font-size:13px}
+.phone .notch{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:34%;height:22px;background:#0b0b10;border-radius:14px}
+.sms-head{padding:52px 14px 10px;background:#f7f7f9;border-bottom:1px solid #ddd;text-align:center;font-weight:600}
+.sms-body{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.bubble{max-width:82%;padding:8px 12px;border-radius:16px;line-height:1.35}
+.bubble.in{background:#e5e5ea;align-self:flex-start;border-bottom-left-radius:4px}
+.bubble.out{background:#0a84ff;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bubble small{display:block;opacity:.75;font-size:10px;margin-bottom:2px}
+.ai-tag{display:inline-block;margin-top:6px;font-size:10px;background:#dfe3ff;color:#3a3fb0;border-radius:6px;padding:2px 6px;font-weight:700}
+.sms-foot{padding:10px;border-top:1px solid #ddd;color:#888;font-size:12px;background:#f7f7f9}
+
+/* device preview */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0;justify-content:center}
+.tab{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.95rem;min-height:44px}
+.tab[aria-selected="true"]{background:var(--brand);color:var(--brand-fg);border-color:var(--brand)}
+.stage{display:none;justify-content:center;align-items:center;min-height:260px}
+.stage.active{display:flex}
+.laptop{width:min(780px,100%)}
+.laptop .lid{background:#1a1a22;border-radius:14px 14px 4px 4px;padding:10px 10px 14px;box-shadow:var(--shadow)}
+.laptop .base{height:14px;background:linear-gradient(#c9c9d1,#9a9aa5);border-radius:0 0 14px 14px;width:104%;margin:0 -2%}
+.screen-ui{background:var(--card);border-radius:6px;overflow:hidden;color:var(--fg);min-height:300px;display:grid;grid-template-columns:1fr;font-size:.95rem}
+.screen-ui .top{display:flex;gap:6px;padding:8px 10px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;background:#ef4444}.dot:nth-child(2){background:#f59e0b}.dot:nth-child(3){background:#22c55e}
+.dash{padding:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.metric{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.metric b{display:block;font-size:1.4rem}
+.metric span{color:var(--muted);font-size:.85rem}
+.meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:99px}
+.tablet{width:min(560px,100%);background:#111118;border-radius:26px;padding:14px;box-shadow:var(--shadow)}
+.tablet .screen-ui{min-height:340px}
+.desk{width:min(980px,100%)}
+.desk .screen-ui{min-height:360px}
+.sidebar-list{padding:14px;display:grid;gap:8px}
+.sidebar-list div{padding:10px 12px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font-size:.92rem}
+.sidebar-list div.on{border-color:var(--brand)}
+@media (min-width:700px){
+  .dash-wrap{display:grid;grid-template-columns:200px 1fr}
+  .dash-wrap .sidebar-list{border-right:1px solid var(--line)}
+}
+
+/* cards / features */
+.grid{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:600px){.grid.two{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:960px){.grid.four{grid-template-columns:repeat(4,1fr)}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2.5vw,26px);box-shadow:var(--shadow)}
+.card p{color:var(--muted);margin:0}
+.ico{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--brand) 14%,transparent);display:grid;place-items:center;margin-bottom:14px;color:var(--brand);font-size:1.3rem}
+
+/* steps */
+.steps{counter-reset:s;display:grid;gap:14px;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:18px 18px 18px 68px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--brand-fg);font-weight:700;display:grid;place-items:center}
+.steps li p{margin:0;color:var(--muted)}
+
+/* compat table */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+table{width:100%;border-collapse:collapse;min-width:520px;font-size:.95rem}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--bg2);font-weight:700}
+tr:last-child td{border-bottom:0}
+.yes{color:var(--ok);font-weight:700}
+.no{color:var(--muted)}
+
+/* faq */
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.4rem;color:var(--brand);line-height:1}
+details[open] summary::after{content:"-"}
+details p{margin:0 0 14px;color:var(--muted)}
+
+/* code */
+pre{background:var(--code);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.92rem;margin:0}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.notice{border-left:4px solid var(--brand);background:var(--card);padding:14px 18px;border-radius:10px;color:var(--muted);margin-top:18px}
+
+/* cta band */
+.cta-band{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border-radius:24px;padding:clamp(28px,5vw,48px);text-align:center}
+.cta-band p{color:rgba(255,255,255,.9);max-width:60ch;margin-inline:auto}
+.cta-band .btn{background:#fff;color:var(--brand);border-color:#fff}
+.cta-band .btn.alt{background:transparent;color:#fff;border-color:#fff}
+
+footer{padding:48px 0 calc(40px + env(safe-area-inset-bottom,0px));background:var(--bg2);border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+footer ul{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:10px 22px}
+footer a{color:var(--fg);text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+/* responsive breakpoints */
+@media (max-width:359px){
+  .wrap{padding:0 12px}
+  .actions .btn{width:100%}
+  .phone{width:min(240px,80vw)}
+}
+@media (min-width:600px){.actions .btn{width:auto}}
+@media (min-width:1280px){:root{--maxw:1200px}}
+@media (hover:none){.btn:hover{transform:none;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{.topbar,.tabs,.mobile-nav,.menu-btn,footer .sms{display:none}body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
-<main>
-<h1>Girlfriend Automate</h1>
-<p class="tag">The open-source AI SMS auto-reply assistant for Android. Busy at work, studying or driving? Your AI keeps the chat warm, and always says it is an AI.</p>
-<p><a class="btn" href="https://github.com/musman550/girlfriend-automate/releases/latest">Download APK</a><a class="btn alt" href="https://github.com/musman550/girlfriend-automate">View source on GitHub</a></p>
+<a class="skip" href="#main">Skip to content</a>
 
-<h2>Why people use it</h2>
-<div class="grid">
-<div class="card"><strong>Honest by design</strong><br>Every reply starts with your own AI intro. The AI label cannot be switched off.</div>
-<div class="card"><strong>Sounds like you</strong><br>Reads recent chat history and matches your tone in Roman Urdu, Hinglish, English and more.</div>
-<div class="card"><strong>You stay in control</strong><br>Approve mode, urgent words, stop words, pause and remove controls.</div>
-<div class="card"><strong>Private and free</strong><br>No servers, no ads, no tracking. MIT licensed.</div>
-</div>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Girlfriend Automate home"><span aria-hidden="true">💬</span>Girlfriend Automate</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#preview">Preview</a>
+      <a href="#how">How it works</a>
+      <a href="#compatibility">Devices</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn small cta" href="https://github.com/musman550/girlfriend-automate/releases/latest">Download APK</a>
+    </nav>
+    <button class="menu-btn" aria-expanded="false" aria-controls="mnav" aria-label="Open menu" id="menuBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+  <nav class="mobile-nav" id="mnav" aria-label="Mobile">
+    <a href="#features">Features</a>
+    <a href="#preview">Preview</a>
+    <a href="#how">How it works</a>
+    <a href="#compatibility">Devices</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/musman550/girlfriend-automate/releases/latest">Download APK</a>
+  </nav>
+</header>
 
-<h2>How it works</h2>
-<ol>
-<li>Install the APK and allow SMS permissions.</li>
-<li>Paste a free Groq or Gemini API key.</li>
-<li>Add the contacts that should get replies and write your intro.</li>
-<li>Switch Auto-reply ON. Pause or stop any time.</li>
-</ol>
+<main id="main">
+<div id="top"></div>
 
-<h2>FAQ</h2>
-<details><summary>Is Girlfriend Automate free?</summary><p>Yes. Free and MIT licensed. You only pay carrier SMS charges and any AI usage beyond free limits.</p></details>
-<details><summary>Does it tell the other person an AI is replying?</summary><p>Yes. Every reply starts with your intro and the app forces the word AI to appear.</p></details>
-<details><summary>Does it work with WhatsApp?</summary><p>No. Normal SMS only.</p></details>
-<details><summary>Which Android versions are supported?</summary><p>Android 9 (API 28) and newer.</p></details>
-<details><summary>Is my chat private?</summary><p>No server of ours. Recent messages go only to the AI provider you choose when a reply is generated.</p></details>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Open source · Android 9+ · MIT</span>
+      <h1>AI SMS auto-replies that stay honest and in your style.</h1>
+      <p class="lead">Busy at work, studying or driving? Girlfriend Automate reads texts from the contacts you choose, writes a short natural reply in your chat style, and always labels it as AI.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/musman550/girlfriend-automate/releases/latest">Download APK</a>
+        <a class="btn alt" href="https://github.com/musman550/girlfriend-automate">View source on GitHub</a>
+      </div>
+      <ul class="badges" aria-label="Key facts">
+        <li>Free</li><li>No ads</li><li>No tracking</li><li>Roman Urdu and Hinglish</li><li>Groq and Gemini</li>
+      </ul>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="sms-head">Contact</div>
+          <div class="sms-body">
+            <div class="bubble in"><small>Contact</small>Kya haal hai? Aaj kab free ho?</div>
+            <div class="bubble out"><small>AI assistant</small>Main Asad ka AI assistant hun. Woh abhi busy hain, thori dair mein reply karenge.<span class="ai-tag">AI</span></div>
+            <div class="bubble in">Theek hai, shukriya 🙏</div>
+          </div>
+          <div class="sms-foot">Text message</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="alt">
+  <div class="wrap">
+    <span class="eyebrow">Features</span>
+    <h2>Built for people who want to stay reachable without being glued to the phone.</h2>
+    <p class="lead">Every feature keeps you in control and keeps the other person informed.</p>
+    <div class="grid four" style="margin-top:28px">
+      <article class="card"><div class="ico" aria-hidden="true">🛡️</div><h3>Honest by design</h3><p>Every reply begins with your own AI intro. The AI label cannot be switched off.</p></article>
+      <article class="card"><div class="ico" aria-hidden="true">✍️</div><h3>Sounds like you</h3><p>Reads recent chat history and matches your tone in Roman Urdu, Hinglish, English and more.</p></article>
+      <article class="card"><div class="ico" aria-hidden="true">🎛️</div><h3>You stay in control</h3><p>Approve mode, urgent words, stop words, pause, resume and remove controls.</p></article>
+      <article class="card"><div class="ico" aria-hidden="true">🔒</div><h3>Private and free</h3><p>No server of ours, no ads, no analytics. Your keys stay on your phone. MIT licensed.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="preview">
+  <div class="wrap">
+    <span class="eyebrow">Preview</span>
+    <h2>See it on every screen</h2>
+    <p class="lead">Illustrative layouts of the app on phone, tablet, laptop and desktop screens. Example messages are sample text only.</p>
+
+    <div class="tabs" role="tablist" aria-label="Device preview">
+      <button class="tab" role="tab" id="t-phone" aria-selected="true" aria-controls="p-phone" data-tab="phone">iPhone and Android</button>
+      <button class="tab" role="tab" id="t-tablet" aria-selected="false" aria-controls="p-tablet" tabindex="-1" data-tab="tablet">iPad and tablet</button>
+      <button class="tab" role="tab" id="t-laptop" aria-selected="false" aria-controls="p-laptop" tabindex="-1" data-tab="laptop">Laptop</button>
+      <button class="tab" role="tab" id="t-desktop" aria-selected="false" aria-controls="p-desktop" tabindex="-1" data-tab="desktop">PC and Mac</button>
+      <button class="tab" role="tab" id="t-saas" aria-selected="false" aria-controls="p-saas" tabindex="-1" data-tab="saas">SaaS dashboard</button>
+    </div>
+
+    <div class="stage active" role="tabpanel" id="p-phone" aria-labelledby="t-phone">
+      <div class="phone" role="img" aria-label="Example SMS auto-reply on a phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="sms-head">Contact</div>
+          <div class="sms-body">
+            <div class="bubble in">Kal meeting kab hai?</div>
+            <div class="bubble out"><small>AI assistant</small>Main AI assistant hun. Meeting kal 11 baje hai, Asad confirm karenge.<span class="ai-tag">AI</span></div>
+          </div>
+          <div class="sms-foot">Auto-reply ON</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" role="tabpanel" id="p-tablet" aria-labelledby="t-tablet" hidden>
+      <div class="tablet">
+        <div class="screen-ui">
+          <div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="dash">
+            <div class="metric"><span>Replies sent today</span><b>24</b><div class="meter"><i style="width:62%"></i></div></div>
+            <div class="metric"><span>Skipped (urgent words)</span><b>2</b><div class="meter"><i style="width:12%"></i></div></div>
+            <div class="metric"><span>Hourly cap used</span><b>7 / 20</b><div class="meter"><i style="width:35%"></i></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" role="tabpanel" id="p-laptop" aria-labelledby="t-laptop" hidden>
+      <div class="laptop">
+        <div class="lid"><div class="screen-ui">
+          <div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+          <div class="dash">
+            <div class="metric"><span>Active contacts</span><b>3</b></div>
+            <div class="metric"><span>Approve mode</span><b>On</b></div>
+            <div class="metric"><span>Model</span><b>gpt-oss-20b</b></div>
+          </div>
+        </div></div>
+        <div class="base" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="stage" role="tabpanel" id="p-desktop" aria-labelledby="t-desktop" hidden>
+      <div class="desk screen-ui">
+        <div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div class="dash-wrap">
+          <div class="sidebar-list">
+            <div class="on">Home</div><div>Contacts</div><div>History</div><div>Settings</div>
+          </div>
+          <div class="dash">
+            <div class="metric"><span>Replies</span><b>128</b></div>
+            <div class="metric"><span>Skipped</span><b>9</b></div>
+            <div class="metric"><span>Errors</span><b>0</b></div>
+            <div class="metric"><span>Fallback used</span><b>1</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage" role="tabpanel" id="p-saas" aria-labelledby="t-saas" hidden>
+      <div class="desk screen-ui">
+        <div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div class="dash-wrap">
+          <div class="sidebar-list">
+            <div class="on">Overview</div><div>Live models</div><div>API test</div><div>Urgent alerts</div>
+          </div>
+          <div class="dash">
+            <div class="metric"><span>Uptime, last 30 days</span><b>99.9%</b><div class="meter"><i style="width:99%"></i></div></div>
+            <div class="metric"><span>Avg reply time</span><b>4.2 s</b></div>
+            <div class="metric"><span>Model fallback</span><b>Auto</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <span class="eyebrow">How it works</span>
+    <h2>Four steps, about five minutes</h2>
+    <ol class="steps" style="margin-top:28px">
+      <li><h3>Install the APK</h3><p>Download from the latest release and allow SMS, Contacts and Notification permissions.</p></li>
+      <li><h3>Add your AI key in the app</h3><p>Paste a free Groq or Gemini key. It is stored only on your phone.</p></li>
+      <li><h3>Choose contacts and write your intro</h3><p>Only the contacts you add get replies. Your intro always begins the message.</p></li>
+      <li><h3>Turn Auto-reply ON</h3><p>Pause, resume or stop any time. Set battery to Unrestricted so replies run in the background.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="compatibility">
+  <div class="wrap">
+    <span class="eyebrow">Devices and browsers</span>
+    <h2>Works on iPhone, Android, tablets, laptops and PCs</h2>
+    <p class="lead">The website is responsive and adapts to phone, tablet, laptop and desktop screens. The Android app requires Android 9 or newer.</p>
+    <div class="table-wrap" style="margin-top:24px">
+      <table>
+        <thead><tr><th scope="col">Platform</th><th scope="col">Website</th><th scope="col">Android app</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">iPhone (iOS 15+)</th><td class="yes">Yes</td><td class="no">No</td><td>Safari and Chrome. Browse only; the SMS app is Android-only.</td></tr>
+          <tr><th scope="row">Android phone</th><td class="yes">Yes</td><td class="yes">Yes, Android 9+</td><td>Chrome, Samsung Internet, Firefox.</td></tr>
+          <tr><th scope="row">iPad and tablets</th><td class="yes">Yes</td><td class="no">No</td><td>Responsive layout.</td></tr>
+          <tr><th scope="row">Windows PC</th><td class="yes">Yes</td><td class="no">No</td><td>Edge, Chrome, Firefox.</td></tr>
+          <tr><th scope="row">Mac laptop</th><td class="yes">Yes</td><td class="no">No</td><td>Safari, Chrome, Firefox.</td></tr>
+          <tr><th scope="row">Linux</th><td class="yes">Yes</td><td class="no">No</td><td>Any modern browser.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="notice">WhatsApp, Instagram and RCS chat features are not supported. The app handles standard SMS only.</p>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap">
+    <span class="eyebrow">FAQ</span>
+    <h2>Common questions</h2>
+    <div style="margin-top:24px">
+      <details><summary>Is Girlfriend Automate free?</summary><p>Yes. It is free and MIT licensed. You only pay your carrier's SMS charges and any AI provider usage beyond free limits.</p></details>
+      <details><summary>Does it tell the other person an AI is replying?</summary><p>Yes. Every reply starts with your intro, and the app forces the word AI to appear.</p></details>
+      <details><summary>Does it work with WhatsApp?</summary><p>No. It handles standard SMS only.</p></details>
+      <details><summary>Which devices are supported?</summary><p>The app runs on Android 9 (API 28) and newer. This website works on iPhone, iPad, Android, Windows and Mac, in Chrome, Safari, Edge and Firefox.</p></details>
+      <details><summary>Is my chat private?</summary><p>The app has no server. Recent messages go only to the AI provider you choose (Groq or Gemini) when a reply is generated.</p></details>
+      <details><summary>Can I use it for friends, family or clients?</summary><p>Yes. It works for any contact you add. Always keep the AI label, and never use it to deceive anyone.</p></details>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta-band">
+      <h2 style="color:#fff">Stay reachable, stay honest.</h2>
+      <p>Free, open source and built for Android 9 and newer.</p>
+      <div class="actions" style="justify-content:center">
+        <a class="btn" href="https://github.com/musman550/girlfriend-automate/releases/latest">Download APK</a>
+        <a class="btn alt" href="https://github.com/musman550/girlfriend-automate">View source</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
 
 <footer>
-<p>🌐 <a href="https://musfiraai.com/">musfiraai.com</a> · ▶️ <a href="https://www.youtube.com/@automatewithmusfiraai">YouTube: Automate With Musfira AI</a> · 💼 <a href="https://www.linkedin.com/in/musfira-ai-b3218b39b">LinkedIn: Musfira AI</a> · 📸 <a href="https://instagram.com/musma_n55">@musma_n55</a></p>
-MIT License. Please never use this app to deceive anyone. <a href="https://github.com/musman550/girlfriend-automate/blob/main/PRIVACY.md">Privacy</a></footer>
-</main>
+  <div class="wrap">
+    <ul>
+      <li><a href="https://musfiraai.com/">Musfira AI</a></li>
+      <li><a href="https://www.youtube.com/@automatewithmusfiraai">YouTube</a></li>
+      <li><a href="https://www.linkedin.com/in/musfira-ai-b3218b39b">LinkedIn</a></li>
+      <li><a href="https://instagram.com/musma_n55">Instagram</a></li>
+      <li><a href="https://github.com/musman550/girlfriend-automate/blob/main/PRIVACY.md">Privacy</a></li>
+      <li><a href="https://github.com/musman550/girlfriend-automate/blob/main/SECURITY.md">Security</a></li>
+    </ul>
+    <p>MIT License. Please never use this app to deceive anyone.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var btn=document.getElementById('menuBtn'), mnav=document.getElementById('mnav');
+  btn.addEventListener('click',function(){
+    var open=mnav.classList.toggle('open');
+    btn.setAttribute('aria-expanded',open);
+    btn.setAttribute('aria-label',open?'Close menu':'Open menu');
+  });
+  mnav.addEventListener('click',function(e){
+    if(e.target.tagName==='A'){mnav.classList.remove('open');btn.setAttribute('aria-expanded','false');}
+  });
+
+  var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(tab){
+    tabs.forEach(function(t){
+      var on=t===tab;
+      t.setAttribute('aria-selected',on);
+      t.tabIndex=on?0:-1;
+      var panel=document.getElementById(t.getAttribute('aria-controls'));
+      panel.hidden=!on;
+      panel.classList.toggle('active',on);
+    });
+    tab.focus();
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){select(t);});
+    t.addEventListener('keydown',function(e){
+      var n=null;
+      if(e.key==='ArrowRight')n=tabs[(i+1)%tabs.length];
+      if(e.key==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];
+      if(e.key==='Home')n=tabs[0];
+      if(e.key==='End')n=tabs[tabs.length-1];
+      if(n){e.preventDefault();select(n);}
+    });
+  });
+})();
+</script>
 </body>
 </html>
