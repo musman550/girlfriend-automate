@@ -6,6 +6,8 @@
 <title>Reply Studio - Girlfriend Automate | AI reply drafts, always labelled as AI</title>
 <meta name="description" content="Free web app that writes short AI reply drafts for your messages in your style. Bring your own Groq or Gemini key. Works on iPhone, Android, Windows, Mac and Linux.">
 <meta name="theme-color" content="#4f46e5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.groq.com https://generativelanguage.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -19,11 +21,11 @@
 <header class="top">
   <a class="brand" href="../"><img src="../assets/logo.svg" alt="" width="34" height="34"><span>Girlfriend Automate<small>Reply Studio</small></span></a>
   <nav class="tabs" role="tablist" aria-label="Sections">
-    <button class="tab" role="tab" data-tab="studio" aria-selected="true" data-i18n="tabStudio">Studio</button>
-    <button class="tab" role="tab" data-tab="settings" aria-selected="false" data-i18n="tabSettings">Settings</button>
-    <button class="tab" role="tab" data-tab="history" aria-selected="false" data-i18n="tabHistory">History</button>
-    <button class="tab" role="tab" data-tab="install" aria-selected="false" data-i18n="tabInstall">Get the app</button>
-    <button class="tab" role="tab" data-tab="help" aria-selected="false" data-i18n="tabHelp">Help</button>
+    <button type="button" class="tab" role="tab" data-tab="studio" aria-selected="true" data-i18n="tabStudio">Studio</button>
+    <button type="button" class="tab" role="tab" data-tab="settings" aria-selected="false" data-i18n="tabSettings">Settings</button>
+    <button type="button" class="tab" role="tab" data-tab="history" aria-selected="false" data-i18n="tabHistory">History</button>
+    <button type="button" class="tab" role="tab" data-tab="install" aria-selected="false" data-i18n="tabInstall">Get the app</button>
+    <button type="button" class="tab" role="tab" data-tab="help" aria-selected="false" data-i18n="tabHelp">Help</button>
   </nav>
   <div class="tools">
     <button class="icon-btn" id="langBtn" type="button" aria-label="Change language">EN</button>
@@ -32,6 +34,7 @@
 </header>
 
 <main id="main">
+  <div class="banner info" id="updateBar" hidden role="status"><span data-i18n="updateReady">A new version is ready.</span> <button class="btn sm" id="reloadBtn" type="button" data-i18n="reload">Reload</button></div>
   <!-- STUDIO -->
   <section class="panel active" id="panel-studio" role="tabpanel">
     <h1 data-i18n="studioTitle">Reply Studio</h1>
@@ -40,9 +43,16 @@
     <div class="card">
       <label for="incoming" data-i18n="incomingLabel">Their message</label>
       <textarea id="incoming" rows="3" data-i18n-ph="incomingPh" placeholder="e.g. Kahan ho? Reply nahi kar rahe"></textarea>
-      <div class="banner err" id="urgentWarn" hidden role="alert" style="margin-top:10px" data-i18n="urgentWarn">This looks urgent. Please reply yourself.</div>
+      <div id="urgentWarn" hidden role="alert" class="banner err mt10" data-i18n="urgentWarn">This looks urgent. Please reply yourself.</div>
       <label for="chat" data-i18n="chatLabel">Recent chat (optional, helps copy your style)</label>
       <textarea id="chat" rows="4" data-i18n-ph="chatPh" placeholder="Me: kya kar rahe ho?&#10;Them: bas ghar pe hun"></textarea>
+      <div class="row">
+        <div><label for="profile" data-i18n="profileLabel">Profile (per person)</label><select id="profile"></select></div>
+        <div><label for="profileName" data-i18n="profileSaveAs">Save current choices as</label><div class="inline"><input type="text" id="profileName" maxlength="40" placeholder="e.g. Ayesha"><button class="btn sm ghost" id="saveProfile" type="button" data-i18n="save">Save</button></div></div>
+      </div>
+      <label for="profileNotes" data-i18n="profileNotes">Notes for this person (optional)</label>
+      <textarea id="profileNotes" rows="2" maxlength="300" placeholder="e.g. Likes short replies. Call her 'jaan'."></textarea>
+      <div class="actions"><button class="btn danger sm" id="delProfile" type="button" hidden data-i18n="deleteProfile">Delete profile</button></div>
       <div class="row">
         <div><label for="tone" data-i18n="toneLabel">Tone</label><select id="tone"></select></div>
         <div><label for="language" data-i18n="langLabel">Reply language</label><select id="language"></select></div>
@@ -53,6 +63,7 @@
       <p class="hint" data-i18n="labelNote">Every draft starts with your AI intro. This is always on, so the other person knows an AI helped.</p>
     </div>
     <div class="results" id="results" aria-live="polite"></div>
+    <div class="actions" id="resultActions" hidden><button class="btn ghost" id="regenBtn" type="button" data-i18n="regenerate">Regenerate</button></div>
   </section>
 
   <!-- SETTINGS -->
@@ -61,20 +72,20 @@
     <p class="lead" data-i18n="settingsLead">Your keys stay in this browser. They are sent only to the AI provider you choose.</p>
     <div class="card">
       <h2 data-i18n="aiEngine">AI engine</h2>
-      <div class="check"><input type="radio" name="provider" id="provGroq" value="groq"><label for="provGroq" style="margin:0">Groq (fast, free tier)</label></div>
-      <div class="check"><input type="radio" name="provider" id="provGemini" value="gemini"><label for="provGemini" style="margin:0">Google Gemini (free tier)</label></div>
+      <div class="check"><input type="radio" name="provider" id="provGroq" value="groq"><label for="provGroq" class="nomargin">Groq (fast, free tier)</label></div>
+      <div class="check"><input type="radio" name="provider" id="provGemini" value="gemini"><label for="provGemini" class="nomargin">Google Gemini (free tier)</label></div>
       <label for="groqKey">Groq API key</label>
-      <div class="inline"><input type="password" id="groqKey" autocomplete="off" spellcheck="false" placeholder="gsk_..."><button class="icon-btn vis" type="button" data-for="groqKey" aria-label="Show or hide key">Show</button></div>
+      <div class="inline"><input type="password" id="groqKey" autocomplete="new-password" spellcheck="false" placeholder="gsk_..."><button class="icon-btn vis" type="button" data-for="groqKey" aria-label="Show or hide key">Show</button></div>
       <p class="hint"><a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a></p>
       <label for="geminiKey">Gemini API key</label>
-      <div class="inline"><input type="password" id="geminiKey" autocomplete="off" spellcheck="false" placeholder="AIza..."><button class="icon-btn vis" type="button" data-for="geminiKey" aria-label="Show or hide key">Show</button></div>
+      <div class="inline"><input type="password" id="geminiKey" autocomplete="new-password" spellcheck="false" placeholder="AIza..."><button class="icon-btn vis" type="button" data-for="geminiKey" aria-label="Show or hide key">Show</button></div>
       <p class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
       <label for="model" data-i18n="modelLabel">Model (for the selected engine)</label>
       <input type="text" id="model" autocomplete="off" spellcheck="false">
       <div class="actions"><button class="btn ghost sm" id="modelsBtn" type="button" data-i18n="liveModels">Live models</button><button class="btn ghost sm" id="testBtn" type="button" data-i18n="testApi">Test connection</button></div>
       <div id="modelListWrap"></div>
-      <div class="check"><input type="checkbox" id="fallback"><label for="fallback" style="margin:0" data-i18n="fallbackLabel">If one engine fails, try the other (needs both keys)</label></div>
-      <div class="check"><input type="checkbox" id="remember"><label for="remember" style="margin:0" data-i18n="rememberLabel">Remember keys on this device (otherwise only until you close the tab)</label></div>
+      <div class="check"><input type="checkbox" id="fallback"><label for="fallback" class="nomargin" data-i18n="fallbackLabel">If one engine fails, try the other (needs both keys)</label></div>
+      <div class="check"><input type="checkbox" id="remember"><label for="remember" class="nomargin" data-i18n="rememberLabel">Remember keys on this device (otherwise only until you close the tab)</label></div>
       <div class="status" id="settingsStatus" role="status" aria-live="polite"></div>
     </div>
     <div class="card">
@@ -122,7 +133,7 @@
       <div class="plat" data-os="linux"><h3>Linux</h3><p data-i18n="pLinux">AppImage: make it executable and run it.</p><a class="btn sm" id="dlLinux" href="#">Download AppImage</a></div>
       <div class="plat" data-os="web"><h3>Any browser</h3><p data-i18n="pWeb">Install this page as an app (Chrome, Edge, Safari) or just keep using it here.</p><button class="btn sm" id="installBtn" type="button" hidden data-i18n="installNow">Install now</button><span class="pill" id="installNote"></span></div>
     </div>
-    <div class="banner info" id="iosHow" hidden style="margin-top:14px" data-i18n="iosSteps">iPhone: open this page in Safari, tap the Share icon, choose "Add to Home Screen", then Add.</div>
+    <div class="banner info mt14" id="iosHow" hidden data-i18n="iosSteps">iPhone: open this page in Safari, tap the Share icon, choose "Add to Home Screen", then Add.</div>
   </section>
 
   <!-- HELP -->
@@ -134,6 +145,8 @@
       <h2>Is the AI label optional?</h2><p>No. It is always included so nobody is misled.</p>
       <h2>Why did generation fail?</h2><p>Use Settings, Test connection. If a model was retired, press Live models and choose another. The app also tries to fix this itself.</p>
       <h2>Auto-reply?</h2><p>Background auto-reply to SMS is only possible on Android with the native app. iPhone and desktop apps give you drafts.</p>
+      <h2>Updates</h2><p>The web app updates itself. Desktop apps for Windows and Linux update themselves; macOS and Android tell you when a new version is out. Version <strong id="verLabel"></strong>.</p>
+      <h2>Shortcuts</h2><p>Ctrl or Cmd + Enter in the message box generates replies.</p>
     </div>
   </section>
 </main>

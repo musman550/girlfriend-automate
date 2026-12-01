@@ -11,6 +11,10 @@
   /* ---------- i18n ---------- */
   var I18N = {
     en: {
+      updateReady: 'A new version is ready.', reload: 'Reload', profileLabel: 'Profile (per person)',
+      profileSaveAs: 'Save current choices as', save: 'Save', profileNotes: 'Notes for this person (optional)',
+      deleteProfile: 'Delete profile', regenerate: 'Regenerate', share: 'Share', noProfile: 'No profile',
+      profileSaved: 'Profile saved', profileDeleted: 'Profile deleted', needProfileName: 'Type a name for the profile first.',
       tabStudio: 'Studio', tabSettings: 'Settings', tabHistory: 'History', tabInstall: 'Get the app', tabHelp: 'Help',
       studioTitle: 'Reply Studio', studioLead: 'Paste the message you received. Get short reply drafts in your style. You choose what to send.',
       noKeyBanner: 'Add your free Groq or Gemini API key first.', openSettings: 'Open Settings',
@@ -43,6 +47,10 @@
       themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', show: 'Show', hide: 'Hide', segs: 'SMS parts'
     },
     ru: {
+      updateReady: 'Naya version tayyar hai.', reload: 'Reload', profileLabel: 'Profile (har shakhs ke liye)',
+      profileSaveAs: 'Maujooda choices is naam se save karein', save: 'Save', profileNotes: 'Is shakhs ke liye notes (optional)',
+      deleteProfile: 'Profile delete karein', regenerate: 'Dobara banayein', share: 'Share', noProfile: 'Koi profile nahi',
+      profileSaved: 'Profile save ho gaya', profileDeleted: 'Profile delete ho gaya', needProfileName: 'Pehle profile ka naam likhein.',
       tabStudio: 'Studio', tabSettings: 'Settings', tabHistory: 'History', tabInstall: 'App lein', tabHelp: 'Madad',
       studioTitle: 'Reply Studio', studioLead: 'Jo message aaya wo paste karein. Aap ki style mein chhote reply drafts milenge. Bhejna aap ki marzi.',
       noKeyBanner: 'Pehle free Groq ya Gemini API key daalein.', openSettings: 'Settings kholein',
@@ -140,7 +148,7 @@
     $$('[data-i18n-ph]').forEach(function (e) { e.placeholder = t(e.getAttribute('data-i18n-ph')); });
     document.documentElement.lang = lang === 'ru' ? 'ur-Latn' : 'en';
     $('#langBtn').textContent = lang === 'ru' ? 'RU' : 'EN';
-    fillSelects(); applyTheme(); renderHistory(); updatePlatforms();
+    fillSelects(); refreshProfiles($('#profile').value); applyTheme(); renderHistory(); updatePlatforms();
   }
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
@@ -246,6 +254,37 @@
     toast(t('modelSwitched') + out.modelChanged);
   }
 
+  /* ---------- profiles ---------- */
+  function refreshProfiles(selected) {
+    var sel = $('#profile'); sel.textContent = '';
+    var none = el('option', '', t('noProfile')); none.value = ''; sel.appendChild(none);
+    (state.profiles || []).forEach(function (p) { var o = el('option', '', p.name); o.value = p.name; sel.appendChild(o); });
+    sel.value = selected || ''; $('#delProfile').hidden = !sel.value;
+  }
+  function currentProfile() {
+    var n = $('#profile').value;
+    return (state.profiles || []).filter(function (p) { return p.name === n; })[0] || null;
+  }
+  function onProfileChange() {
+    var p = currentProfile(); $('#delProfile').hidden = !p;
+    if (p) { $('#tone').value = p.tone; $('#language').value = p.language; $('#profileNotes').value = p.notes || ''; readStudio(); }
+    else $('#profileNotes').value = '';
+  }
+  function onSaveProfile() {
+    var name = $('#profileName').value.trim();
+    if (!name) { toast(t('needProfileName')); return; }
+    readStudio();
+    var p = { name: name, tone: state.tone, language: state.language, notes: $('#profileNotes').value.trim() };
+    state.profiles = (state.profiles || []).filter(function (x) { return x.name !== name; }).concat([p]).slice(-30);
+    save(); refreshProfiles(name); $('#profileName').value = ''; toast(t('profileSaved'));
+  }
+  function onDeleteProfile() {
+    var p = currentProfile(); if (!p) return;
+    state.profiles = (state.profiles || []).filter(function (x) { return x.name !== p.name; });
+    save(); refreshProfiles(''); $('#profileNotes').value = ''; toast(t('profileDeleted'));
+  }
+  function autosize(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 420) + 'px'; }
+
   /* ---------- studio ---------- */
   function readStudio() {
     state.tone = $('#tone').value; state.language = $('#language').value;
@@ -256,11 +295,11 @@
     if (!incoming) { setStatus(status, t('needMsg'), 'err'); return; }
     readStudio();
     $('#urgentWarn').hidden = !GA.detectUrgent(incoming, state.urgentWords);
-    btn.disabled = true; setStatus(status, t('thinking')); $('#results').textContent = '';
+    btn.disabled = true; setStatus(status, t('thinking')); $('#results').textContent = ''; $('#resultActions').hidden = true;
     try {
       var out = await GA.generate(state, $('#chat').value, incoming,
-        { tone: state.tone, language: state.language, count: state.count }, apiFetch);
-      applyModelSwitch(out); renderResults(out.replies, incoming); setStatus(status, t('done'), 'ok');
+        { tone: state.tone, language: state.language, count: state.count, notes: $('#profileNotes').value }, apiFetch);
+      applyModelSwitch(out); renderResults(out.replies, incoming); $('#resultActions').hidden = false; setStatus(status, t('done'), 'ok');
     } catch (e) { setStatus(status, GA.friendlyError(e, lang), 'err'); }
     btn.disabled = false;
   }
@@ -278,7 +317,7 @@
         sms.href = 'sms:?&body=' + encodeURIComponent(ta.value);
         wa.href = 'https://wa.me/?text=' + encodeURIComponent(ta.value);
       }
-      ta.addEventListener('input', refresh); refresh();
+      ta.addEventListener('input', function () { refresh(); autosize(ta); }); refresh();
       cp.addEventListener('click', function () {
         copyText(ta.value).then(function () { toast(t('copied')); }).catch(function () { ta.select(); });
         addHistory({ t: Date.now(), incoming: incoming.slice(0, 160), reply: ta.value, action: 'copy' }); renderHistory();
@@ -288,8 +327,17 @@
           addHistory({ t: Date.now(), incoming: incoming.slice(0, 160), reply: ta.value, action: n ? 'whatsapp' : 'sms' }); renderHistory();
         });
       });
-      meta.appendChild(info); meta.appendChild(cp); meta.appendChild(sms); meta.appendChild(wa);
-      card.appendChild(ta); card.appendChild(meta); box.appendChild(card);
+      meta.appendChild(info); meta.appendChild(cp);
+      if (navigator.share) {
+        var sh = el('button', 'btn sm ghost', t('share')); sh.type = 'button';
+        sh.addEventListener('click', function () {
+          navigator.share({ text: ta.value }).catch(function () { /* user closed the sheet */ });
+          addHistory({ t: Date.now(), incoming: incoming.slice(0, 160), reply: ta.value, action: 'share' }); renderHistory();
+        });
+        meta.appendChild(sh);
+      }
+      meta.appendChild(sms); meta.appendChild(wa);
+      card.appendChild(ta); card.appendChild(meta); box.appendChild(card); autosize(ta);
     });
   }
 
@@ -349,6 +397,15 @@
       state.theme = state.theme === 'auto' ? 'light' : state.theme === 'light' ? 'dark' : 'auto'; save(); applyTheme();
     });
     $('#generateBtn').addEventListener('click', onGenerate);
+    $('#regenBtn').addEventListener('click', onGenerate);
+    $('#profile').addEventListener('change', onProfileChange);
+    $('#saveProfile').addEventListener('click', onSaveProfile);
+    $('#delProfile').addEventListener('click', onDeleteProfile);
+    $('#incoming').addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); onGenerate(); }
+    });
+    ['incoming', 'chat', 'profileNotes'].forEach(function (id) { var ta = $('#' + id); ta.addEventListener('input', function () { autosize(ta); }); });
+    $('#verLabel').textContent = GA.APP_VERSION;
     ['tone', 'language', 'count'].forEach(function (id) { $('#' + id).addEventListener('change', readStudio); });
     $('#exportHistoryBtn').addEventListener('click', function () { download('girlfriend-automate-history.json', JSON.stringify(getHistory(), null, 2)); });
     $('#clearHistoryBtn').addEventListener('click', function () { try { localStorage.removeItem(KEY_HISTORY); } catch (e) { /* ignore */ } renderHistory(); });
@@ -356,7 +413,10 @@
     showTab((location.hash || '#studio').slice(1));
     window.addEventListener('hashchange', function () { showTab((location.hash || '#studio').slice(1)); });
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache is optional */ });
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadController) $('#updateBar').hidden = false; });
+      $('#reloadBtn').addEventListener('click', function () { location.reload(); });
+      navigator.serviceWorker.register('sw.js').then(function (reg) { reg.update(); }).catch(function () { /* offline cache is optional */ });
     }
   }
   init();

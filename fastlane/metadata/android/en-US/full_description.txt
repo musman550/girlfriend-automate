@@ -1,0 +1,3 @@
+Busy? Girlfriend Automate reads SMS from the contacts you choose and sends short, warm replies in your own style, written by an AI model (Groq or Gemini). Every reply starts with your own intro and is always labelled as AI.
+
+Features: contact picker, approve mode, urgent words, stop words, reply delay, hourly cap, active hours, history, live model picker with automatic fallback, in-app updates, encrypted API keys. No servers, no ads, no tracking. MIT licensed.

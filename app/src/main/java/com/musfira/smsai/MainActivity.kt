@@ -3,9 +3,11 @@ package com.musfira.smsai
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
+import android.provider.Settings
 import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -117,6 +119,12 @@ class MainActivity : AppCompatActivity() {
         etUrgentWords = findViewById(R.id.etUrgentWords)
 
         loadToUi()
+
+        findViewById<MaterialButton>(R.id.btnUpdate).setOnClickListener { checkUpdate(true) }
+        if (System.currentTimeMillis() - prefs.lastUpdateCheck > 6 * 3_600_000L) {
+            prefs.lastUpdateCheck = System.currentTimeMillis()
+            checkUpdate(false)
+        }
 
         rgProvider.setOnCheckedChangeListener { _, id ->
             if (loading) return@setOnCheckedChangeListener
@@ -257,6 +265,42 @@ class MainActivity : AppCompatActivity() {
         scope.cancel()
     }
 
+    private fun checkUpdate(manual: Boolean) {
+        scope.launch {
+            try {
+                val rel = Updater.latest()
+                if (rel == null || !Updater.newer(rel.version, Updater.installedVersion(this@MainActivity))) {
+                    if (manual) toast("Aap ke paas latest version hai")
+                    return@launch
+                }
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Naya version ${rel.version} maujood hai")
+                    .setMessage(rel.notes.take(300).ifBlank { "Naye features aur fixes." })
+                    .setPositiveButton("Update") { _, _ -> startUpdate(rel) }
+                    .setNegativeButton("Baad mein", null)
+                    .show()
+            } catch (e: Exception) {
+                if (manual) toast("Update check nahi ho saka: ${e.message}")
+            }
+        }
+    }
+
+    private fun startUpdate(rel: Updater.Release) {
+        if (!packageManager.canRequestPackageInstalls()) {
+            startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            toast("Is app ko install allow karein, phir Update dobara dabayein")
+            return
+        }
+        toast("Update download ho raha hai...")
+        scope.launch {
+            try {
+                Updater.install(this@MainActivity, Updater.download(this@MainActivity, rel))
+            } catch (e: Exception) {
+                toast("Update nahi ho saka: ${e.message}")
+            }
+        }
+    }
+
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
     private fun requiredPerms(): List<String> =
@@ -370,7 +414,7 @@ class MainActivity : AppCompatActivity() {
             !hasSmsPerms() -> "ON, lekin SMS/Contacts permissions baqi hain"
             else -> "ACTIVE"
         }
-        tvStats.text = "Replies bheje: ${prefs.sentCount}  |  Mute contacts: ${prefs.mutedCount()}"
+        tvStats.text = "Version ${Updater.installedVersion(this)}  |  Replies bheje: ${prefs.sentCount}  |  Mute contacts: ${prefs.mutedCount()}"
         tvMuted.text = if (prefs.mutedCount() > 0) "${prefs.mutedCount()} contact ne STOP likha hai, unhein reply nahi jata." else ""
         tvLog.text = prefs.lastLog
     }

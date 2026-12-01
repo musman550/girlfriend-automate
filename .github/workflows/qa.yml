@@ -1,0 +1,35 @@
+name: QA (real browsers, accessibility, screenshots)
+
+on:
+  pull_request:
+    paths: ["docs/**", "tests/**", ".github/workflows/qa.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright, axe-core and HTML validator
+        run: |
+          npm install --no-save --no-audit --no-fund playwright axe-core html-validate
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Validate HTML
+        run: npx html-validate -c tests/htmlvalidate.json docs/index.html docs/app/index.html docs/404.html
+      - name: Real-browser tests
+        run: node tests/e2e.mjs
+      - name: "Publish screenshots (pre-release qa-screens)"
+        if: ${{ always() && github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls qa/screens || true
+          gh release delete qa-screens --yes --cleanup-tag --repo "${{ github.repository }}" || true
+          gh release create qa-screens qa/screens/*.png qa/report.json --prerelease --repo "${{ github.repository }}" \
+            --title "QA screenshots (automatic)" --notes "Latest automated browser screenshots and report. Not a product release."

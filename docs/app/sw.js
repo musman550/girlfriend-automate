@@ -1,5 +1,5 @@
 /* Offline cache for the web app shell. API calls are never cached or intercepted. */
-const VERSION = 'ga-1.4.0';
+const VERSION = 'ga-1.5.0';
 const SHELL = ['./', 'index.html', 'styles.css', 'core.js', 'app.js', 'manifest.webmanifest',
   '../assets/logo.svg', '../assets/icon-192.png', '../assets/icon-512.png'];
 

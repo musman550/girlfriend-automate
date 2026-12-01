@@ -3,7 +3,7 @@ name: Test, build and release (Android + Desktop)
 on:
   push:
     branches: [main]
-    paths: ["app/**", "desktop/**", "docs/app/**", "docs/assets/**", "tests/**", "build.gradle.kts", "settings.gradle.kts", "gradle.properties", ".github/workflows/release.yml"]
+    paths: ["app/**", "desktop/**", "docs/app/**", "docs/assets/**", "tests/**", "fastlane/**", "tools/lint_report.py", "build.gradle.kts", "settings.gradle.kts", "gradle.properties", ".github/workflows/release.yml"]
   pull_request:
     paths: ["docs/app/**", "tests/**", "app/**", "desktop/**"]
   workflow_dispatch:
@@ -49,7 +49,22 @@ jobs:
           KEYSTORE_PATH: ${{ runner.temp }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: gradle :app:assembleRelease --no-daemon
+        run: gradle :app:assembleRelease --no-daemon -PversionNameOverride=1.5.${{ github.run_number }} -PversionCodeOverride=$((100 + ${{ github.run_number }}))
+      - name: "Lint and Kotlin warnings report (goal: zero)"
+        if: ${{ github.event_name != 'push' }}
+        continue-on-error: true
+        run: |
+          gradle :app:lintRelease :app:compileReleaseKotlin --rerun-tasks --no-daemon 2>&1 | tee gradle-full.log || true
+          python3 tools/lint_report.py
+          cat lint.txt | head -80
+      - name: "Publish lint report (pre-release qa-lint)"
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete qa-lint --yes --cleanup-tag --repo "${{ github.repository }}" || true
+          gh release create qa-lint lint.txt --prerelease --repo "${{ github.repository }}" --title "Lint report (automatic)" --notes "Latest Android lint and Kotlin warnings."
       - name: Name the APK
         run: cp app/build/outputs/apk/release/app-release.apk GirlfriendAutomate.apk
       - uses: actions/upload-artifact@v4
@@ -66,10 +81,13 @@ jobs:
         include:
           - os: windows-latest
             file: GirlfriendAutomate-Windows.exe
+            extra: latest.yml
           - os: macos-latest
             file: GirlfriendAutomate-macOS.dmg
+            extra: GirlfriendAutomate-macOS.dmg
           - os: ubuntu-latest
             file: GirlfriendAutomate-Linux.AppImage
+            extra: latest-linux.yml
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -82,26 +100,66 @@ jobs:
           cp -R docs/app desktop/app
           cp -R docs/assets desktop/assets
           rm -f desktop/app/sw.js
-      - name: Build installer
+      - name: Install desktop dependencies
         shell: bash
         working-directory: desktop
         run: |
+          npm pkg set version=1.5.${{ github.run_number }}
           npm install --no-audit --no-fund
-          npm run dist
+      - name: Desktop smoke test (real Electron window, CSP, IPC, no node access)
+        if: ${{ matrix.os == 'ubuntu-latest' }}
+        shell: bash
+        working-directory: desktop
+        run: GA_SMOKE=1 xvfb-run -a npx electron . --no-sandbox 2>&1 | tee smoke.log; grep -q "SMOKE OK" smoke.log
+      - name: Build installer (signs automatically when certificate secrets exist)
+        shell: bash
+        working-directory: desktop
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          EXTRA=""
+          if [ "$RUNNER_OS" = "Windows" ] && [ -n "$WIN_CSC_LINK" ]; then export CSC_LINK="$WIN_CSC_LINK" CSC_KEY_PASSWORD="$WIN_CSC_KEY_PASSWORD"; fi
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            if [ -n "$MAC_CSC_LINK" ]; then export CSC_LINK="$MAC_CSC_LINK" CSC_KEY_PASSWORD="$MAC_CSC_KEY_PASSWORD"; EXTRA="-c.mac.notarize=true"; else EXTRA="-c.mac.identity=null"; fi
+          fi
+          npm run dist -- $EXTRA
+          ls -la dist
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}
-          path: desktop/dist/${{ matrix.file }}
+          path: |
+            desktop/dist/${{ matrix.file }}
+            desktop/dist/${{ matrix.extra }}
 
   release:
     needs: [android, desktop]
     if: ${{ always() && needs.android.result == 'success' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
+      - name: Checksums
+        run: |
+          cd out
+          sha256sum GirlfriendAutomate* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Build provenance attestation (verifiable origin of every file)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            out/GirlfriendAutomate*
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -115,6 +173,9 @@ jobs:
           - macOS: GirlfriendAutomate-macOS.dmg (first launch: right-click, Open)
           - Linux: GirlfriendAutomate-Linux.AppImage
           - iPhone/iPad and any browser: https://musman550.github.io/girlfriend-automate/app/
+
+          Verify a download: compare with SHA256SUMS.txt, or run `gh attestation verify <file> --repo musman550/girlfriend-automate`.
+          Windows and Linux desktop apps update themselves. The Android app has a one-tap "Update check" button.
           NOTES
-          gh release create "v1.4.${{ github.run_number }}" out/* --repo "${{ github.repository }}" \
-            --title "Girlfriend Automate v1.4.${{ github.run_number }}" --notes-file notes.md
+          gh release create "v1.5.${{ github.run_number }}" out/* --repo "${{ github.repository }}" \
+            --title "Girlfriend Automate v1.5.${{ github.run_number }}" --notes-file notes.md

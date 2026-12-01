@@ -31,6 +31,14 @@ class Prefs(context: Context) {
         }
     }
 
+    init {
+        // Encrypt keys that an older version stored as plain text
+        for (k in listOf("groqKey", "geminiKey")) {
+            val raw = sp.getString(k, "") ?: ""
+            if (raw.isNotEmpty() && !SecureStore.isEncrypted(raw)) put(k, SecureStore.encrypt(raw))
+        }
+    }
+
     private fun str(k: String, d: String) = sp.getString(k, d) ?: d
     private fun put(k: String, v: String) = sp.edit().putString(k, v).apply()
     private fun putI(k: String, v: Int) = sp.edit().putInt(k, v).apply()
@@ -39,8 +47,13 @@ class Prefs(context: Context) {
     var enabled: Boolean get() = sp.getBoolean("enabled", false); set(v) = putB("enabled", v)
     var contacts: String get() = str("contacts", ""); set(v) = put("contacts", v)
     var provider: String get() = str("provider", PROVIDER_GROQ); set(v) = put("provider", v)
-    var groqKey: String get() = str("groqKey", ""); set(v) = put("groqKey", v)
-    var geminiKey: String get() = str("geminiKey", ""); set(v) = put("geminiKey", v)
+    var groqKey: String
+        get() = SecureStore.decrypt(str("groqKey", ""))
+        set(v) = put("groqKey", SecureStore.encrypt(v))
+    var geminiKey: String
+        get() = SecureStore.decrypt(str("geminiKey", ""))
+        set(v) = put("geminiKey", SecureStore.encrypt(v))
+    var lastUpdateCheck: Long get() = sp.getLong("lastUpdateCheck", 0L); set(v) = sp.edit().putLong("lastUpdateCheck", v).apply()
     var groqModel: String get() = str("groqModel2", DEFAULT_GROQ_MODEL); set(v) = put("groqModel2", v)
     var geminiModel: String get() = str("geminiModel2", DEFAULT_GEMINI_MODEL); set(v) = put("geminiModel2", v)
     var fallbackEnabled: Boolean get() = sp.getBoolean("fallback", true); set(v) = putB("fallback", v)

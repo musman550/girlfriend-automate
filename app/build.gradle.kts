@@ -11,8 +11,9 @@ android {
         applicationId = "com.musfira.smsai"
         minSdk = 28          // Android 9.0
         targetSdk = 34
-        versionCode = 5      // Har update par +1 karein
-        versionName = "1.4.0"
+        // CI passes -PversionNameOverride=1.5.<run> and -PversionCodeOverride=<100+run>
+        versionCode = (project.findProperty("versionCodeOverride") as String?)?.toIntOrNull() ?: 6
+        versionName = (project.findProperty("versionNameOverride") as String?) ?: "1.5.0"
     }
 
     signingConfigs {
@@ -42,6 +43,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    lint {
+        abortOnError = false
+        xmlReport = true
+        htmlReport = false
+        textReport = false
+    }
 }
 
 dependencies {
