@@ -49,7 +49,15 @@ jobs:
           KEYSTORE_PATH: ${{ runner.temp }}/release.jks
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-        run: gradle :app:assembleRelease --no-daemon -PversionNameOverride=1.5.${{ github.run_number }} -PversionCodeOverride=$((100 + ${{ github.run_number }}))
+        run: |
+          set +e
+          gradle :app:assembleRelease --no-daemon -PversionNameOverride=1.5.${{ github.run_number }} -PversionCodeOverride=$((100 + ${{ github.run_number }})) 2>&1 | tee android-build.log
+          code=${PIPESTATUS[0]}
+          if [ "$code" -ne 0 ]; then
+            msg=$(grep -A14 "What went wrong" android-build.log | head -24 | sed ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=Gradle failure::${msg}"
+          fi
+          exit $code
       - name: "Lint and Kotlin warnings report (goal: zero)"
         if: ${{ github.event_name != 'push' }}
         continue-on-error: true

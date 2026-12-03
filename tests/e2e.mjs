@@ -71,7 +71,7 @@ for (const name of only) {
     if ((await overflow(page)) > 1) fail(`${label}: landing has horizontal overflow`);
     const dlLinks = await page.$$eval('#plats a.btn', (as) => as.map((a) => a.getAttribute('href')));
     if (dlLinks.length < 6) fail(`${label}: landing download buttons missing`);
-    if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await page.screenshot({ path: path.join(out, `landing-${name}-${w}.png`) });
+    if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await page.screenshot({ path: path.join(out, `landing-${name}-${w}.png`), caret: 'initial' });
 
     // app
     await page.goto(base + '/app/#settings', { waitUntil: 'load' });
@@ -87,7 +87,7 @@ for (const name of only) {
     const first = await page.$eval('.res textarea', (t) => t.value).catch(() => '');
     if (!/^123 meri jaan \(AI\) pehla jawab$/.test(first)) fail(`${label}: draft text wrong: ${first}`);
     if ((await overflow(page)) > 1) fail(`${label}: app results overflow`);
-    if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await page.screenshot({ path: path.join(out, `app-${name}-${w}.png`), fullPage: true });
+    if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await page.screenshot({ path: path.join(out, `app-${name}-${w}.png`), fullPage: true, caret: 'initial' });
 
     // other tabs fit too
     for (const tab of ['history', 'install', 'help', 'settings']) {
@@ -118,7 +118,7 @@ for (const name of only) {
     const page = await ctx.newPage(); watch(page, 'iPhone 13'); await apiRoutes(page);
     await page.goto(base + '/app/#install', { waitUntil: 'load' });
     if (!(await page.isVisible('#iosHow'))) fail('iPhone 13: iOS install steps are not shown');
-    await page.screenshot({ path: path.join(out, 'app-iphone13-install.png'), fullPage: true });
+    await page.screenshot({ path: path.join(out, 'app-iphone13-install.png'), fullPage: true, caret: 'initial' });
     await ctx.close();
   }
   await browser.close();
