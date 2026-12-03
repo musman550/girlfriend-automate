@@ -8,15 +8,19 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.provider.Settings
+import android.view.View
 import android.widget.EditText
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -88,8 +92,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        val rootView = findViewById<View>(R.id.root)
+        ViewCompat.setOnApplyWindowInsetsListener(rootView) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            insets
+        }
         prefs = Prefs(this)
 
         tvStatus = findViewById(R.id.tvStatus)
@@ -414,7 +425,7 @@ class MainActivity : AppCompatActivity() {
             !hasSmsPerms() -> "ON, lekin SMS/Contacts permissions baqi hain"
             else -> "ACTIVE"
         }
-        tvStats.text = "Version ${Updater.installedVersion(this)}  |  Replies bheje: ${prefs.sentCount}  |  Mute contacts: ${prefs.mutedCount()}"
+        tvStats.text = getString(R.string.stats, Updater.installedVersion(this), prefs.sentCount, prefs.mutedCount())
         tvMuted.text = if (prefs.mutedCount() > 0) "${prefs.mutedCount()} contact ne STOP likha hai, unhein reply nahi jata." else ""
         tvLog.text = prefs.lastLog
     }

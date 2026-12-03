@@ -148,11 +148,13 @@
     $$('[data-i18n-ph]').forEach(function (e) { e.placeholder = t(e.getAttribute('data-i18n-ph')); });
     document.documentElement.lang = lang === 'ru' ? 'ur-Latn' : 'en';
     $('#langBtn').textContent = lang === 'ru' ? 'RU' : 'EN';
+    $('#langBtn').setAttribute('aria-label', $('#langBtn').textContent + ' - change language');
     fillSelects(); refreshProfiles($('#profile').value); applyTheme(); renderHistory(); updatePlatforms();
   }
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
     $('#themeBtn').textContent = t(state.theme === 'light' ? 'themeLight' : state.theme === 'dark' ? 'themeDark' : 'themeAuto');
+    $('#themeBtn').setAttribute('aria-label', $('#themeBtn').textContent + ' - change theme');
   }
   var TONE_LABEL = { warm: 'Warm', short: 'Short', playful: 'Playful', apologetic: 'Apologetic', motivational: 'Motivational', professional: 'Professional' };
   var LANG_LABEL = { roman_urdu: 'Roman Urdu', english: 'English', hinglish: 'Hinglish', urdu_script: 'اردو', match: 'Match my chat' };
@@ -283,7 +285,12 @@
     state.profiles = (state.profiles || []).filter(function (x) { return x.name !== p.name; });
     save(); refreshProfiles(''); $('#profileNotes').value = ''; toast(t('profileDeleted'));
   }
-  function autosize(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 420) + 'px'; }
+  function autosize(ta) {
+    // rows-based (no inline styles, so a strict Content-Security-Policy works in every browser)
+    var per = Math.max(20, Math.floor((ta.clientWidth || 320) / 8));
+    var lines = ta.value.split('\n').reduce(function (n, l) { return n + Math.max(1, Math.ceil(l.length / per)); }, 0);
+    ta.rows = Math.min(10, Math.max(2, lines));
+  }
 
   /* ---------- studio ---------- */
   function readStudio() {
