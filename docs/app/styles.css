@@ -7,7 +7,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-app
 a{color:var(--brand)}
 .skip{position:absolute;left:-999px;top:0;background:var(--brand);color:#fff;padding:8px 12px;border-radius:0 0 8px 0}.skip:focus{left:0;z-index:99}
 :focus-visible{outline:3px solid var(--brand2);outline-offset:2px}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;color:var(--fg)}
 .brand img{width:34px;height:34px;border-radius:9px}.brand small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;line-height:1}
 .tools{margin-left:auto;display:flex;gap:8px}

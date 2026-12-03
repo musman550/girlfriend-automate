@@ -35,5 +35,6 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
 @media(max-width:820px){.hero{grid-template-columns:1fr}nav .links{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .mt14{margin-top:14px}
+nav{flex-wrap:wrap}
 nav .btn{padding:10px 18px;white-space:nowrap}
 @media(max-width:420px){nav .logo{font-size:.95rem}nav{gap:10px}}
