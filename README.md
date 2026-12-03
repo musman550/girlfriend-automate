@@ -36,7 +36,7 @@ Girlfriend Automate writes short, natural replies in **your** chat style using a
 | macOS | [GirlfriendAutomate-macOS.dmg](https://github.com/musman550/girlfriend-automate/releases/latest/download/GirlfriendAutomate-macOS.dmg) | Reply Studio (first launch: right-click, Open) |
 | Linux | [GirlfriendAutomate-Linux.AppImage](https://github.com/musman550/girlfriend-automate/releases/latest/download/GirlfriendAutomate-Linux.AppImage) | Reply Studio |
 
-Installers are built publicly by GitHub Actions and are not signed by Apple or Microsoft, so your system may warn you once.
+Installers are built publicly by GitHub Actions with checksums. They are not yet signed by Apple or Microsoft, so your system may warn you once. See [SIGNING.md](SIGNING.md) for how that is switched off.
 
 ## Features
 
@@ -77,6 +77,16 @@ The web app is plain HTML, CSS and JavaScript in `docs/` (no build step) and is 
 ## Which AI models does it use?
 
 Defaults are `openai/gpt-oss-20b` on Groq (an open-weight model, very fast) and `gemini-3.5-flash` on Gemini. Providers retire models often, so every client can list live models, pick a working one automatically and fall back to the other provider.
+
+## Updates
+
+- **Web app:** updates itself (and shows a Reload banner when a new version is ready).
+- **Windows and Linux desktop apps:** download and install updates by themselves.
+- **macOS desktop app and Android:** tell you when a new version exists. On Android tap **Update check** for a one-tap, checksum-verified update.
+
+## Security
+
+Encrypted API keys on Android, strict Content-Security-Policy on the web, sandboxed desktop shell, checksums and build attestations for every release. Details in [SECURITY.md](SECURITY.md). About install warnings (SmartScreen, Gatekeeper, Play Protect) and how to remove them: [SIGNING.md](SIGNING.md).
 
 ## Privacy and honesty
 
