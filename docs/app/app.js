@@ -320,7 +320,7 @@
       cp.type = 'button'; wa.target = '_blank'; wa.rel = 'noopener';
       function refresh() {
         var i = GA.smsInfo(ta.value);
-        info.textContent = ta.value.length + ' chars · ' + i.segments + ' ' + t('segs') + ' (' + i.encoding + ')';
+        info.textContent = ta.value.length + ' chars · ' + i.segments + ' SMS' + (i.segments > 1 ? ' (multi-part)' : '') + ' · ' + i.encoding;
         sms.href = 'sms:?&body=' + encodeURIComponent(ta.value);
         wa.href = 'https://wa.me/?text=' + encodeURIComponent(ta.value);
       }

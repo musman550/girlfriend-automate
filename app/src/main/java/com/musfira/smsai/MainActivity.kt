@@ -30,6 +30,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
@@ -312,6 +313,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun num(v: Int): String = String.format(Locale.ROOT, "%d", v)
+
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
     private fun requiredPerms(): List<String> =
@@ -373,12 +376,12 @@ class MainActivity : AppCompatActivity() {
         etOwnerName.setText(prefs.ownerName)
         etIntro.setText(prefs.intro)
         etPersona.setText(prefs.persona)
-        etCooldown.setText(prefs.cooldownSec.toString())
-        etMaxHour.setText(prefs.maxPerHour.toString())
-        etDelayMin.setText(prefs.delayMin.toString())
-        etDelayMax.setText(prefs.delayMax.toString())
-        etStartHour.setText(prefs.startHour.toString())
-        etEndHour.setText(prefs.endHour.toString())
+        etCooldown.setText(num(prefs.cooldownSec))
+        etMaxHour.setText(num(prefs.maxPerHour))
+        etDelayMin.setText(num(prefs.delayMin))
+        etDelayMax.setText(num(prefs.delayMax))
+        etStartHour.setText(num(prefs.startHour))
+        etEndHour.setText(num(prefs.endHour))
         etStopWords.setText(prefs.stopWords)
         etUrgentWords.setText(prefs.urgentWords)
         switchFallback.isChecked = prefs.fallbackEnabled

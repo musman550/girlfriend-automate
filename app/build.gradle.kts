@@ -54,6 +54,8 @@ android {
         // Newer androidx releases need compileSdk 37 and a newer Android Gradle Plugin.
         // Dependabot opens a tested pull request when that toolchain is adopted, so this check is informational only.
         disable += "GradleDependency"
+        // targetSdk 36 is the highest this toolchain can compile against (37 needs a newer Android Gradle Plugin).
+        disable += "OldTargetApi"
     }
 }
 

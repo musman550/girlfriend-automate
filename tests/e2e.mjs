@@ -42,6 +42,8 @@ const apiRoutes = async (page) => {
 const watch = (page, label) => {
   page.on('console', (m) => {
     const t = m.text();
+    // WebKit reports Playwright's own screenshot helper style as a CSP violation; not an app issue.
+    if (page.__shooting && /refused to apply a stylesheet/i.test(t)) return;
     if (m.type() === 'error' || /content.security.policy|refused to/i.test(t)) {
       if (/favicon|net::ERR_FAILED.*sw\.js/i.test(t)) return;
       fail(`${label}: console ${m.type()}: ${t.slice(0, 200)}`);
@@ -50,6 +52,12 @@ const watch = (page, label) => {
   page.on('pageerror', (e) => fail(`${label}: page error: ${String(e).slice(0, 200)}`));
 };
 
+const shoot = async (page, file, opts = {}) => {
+  page.__shooting = true;
+  await page.screenshot({ path: file, caret: 'initial', ...opts });
+  await page.waitForTimeout(250);
+  page.__shooting = false;
+};
 const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 const engines = { chromium, firefox, webkit };
@@ -71,11 +79,18 @@ for (const name of only) {
     if ((await overflow(page)) > 1) fail(`${label}: landing has horizontal overflow`);
     const dlLinks = await page.$$eval('#plats a.btn', (as) => as.map((a) => a.getAttribute('href')));
     if (dlLinks.length < 6) fail(`${label}: landing download buttons missing`);
-    if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await page.screenshot({ path: path.join(out, `landing-${name}-${w}.png`), caret: 'initial' });
+    if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await shoot(page, path.join(out, `landing-${name}-${w}.png`));
 
     // app
     await page.goto(base + '/app/#settings', { waitUntil: 'load' });
     if ((await overflow(page)) > 1) fail(`${label}: app settings overflow`);
+    const hb = await page.locator('.top .brand').boundingBox();
+    if (!hb || hb.y < 0 || hb.y > 60 || hb.height < 10) fail(`${label}: app header not visible at top (${JSON.stringify(hb)})`);
+    if (w <= 760) {
+      const tb = await page.locator('.tabs').boundingBox();
+      if (!tb || Math.abs(tb.y + tb.height - h) > 2) fail(`${label}: bottom tab bar not pinned to bottom (${JSON.stringify(tb)})`);
+    }
+    if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await shoot(page, path.join(out, `app-top-${name}-${w}.png`));
     await page.fill('#groqKey', 'gsk_test_key'); await page.fill('#ownerName', 'Asad'); await page.fill('#intro', '123 meri jaan');
     await page.click('.tab[data-tab=studio]');
     if ((await overflow(page)) > 1) fail(`${label}: app studio overflow`);
@@ -87,7 +102,7 @@ for (const name of only) {
     const first = await page.$eval('.res textarea', (t) => t.value).catch(() => '');
     if (!/^123 meri jaan \(AI\) pehla jawab$/.test(first)) fail(`${label}: draft text wrong: ${first}`);
     if ((await overflow(page)) > 1) fail(`${label}: app results overflow`);
-    if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await page.screenshot({ path: path.join(out, `app-${name}-${w}.png`), fullPage: true, caret: 'initial' });
+    if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await shoot(page, path.join(out, `app-${name}-${w}.png`), { fullPage: true });
 
     // other tabs fit too
     for (const tab of ['history', 'install', 'help', 'settings']) {
@@ -118,7 +133,7 @@ for (const name of only) {
     const page = await ctx.newPage(); watch(page, 'iPhone 13'); await apiRoutes(page);
     await page.goto(base + '/app/#install', { waitUntil: 'load' });
     if (!(await page.isVisible('#iosHow'))) fail('iPhone 13: iOS install steps are not shown');
-    await page.screenshot({ path: path.join(out, 'app-iphone13-install.png'), fullPage: true, caret: 'initial' });
+    await shoot(page, path.join(out, 'app-iphone13-install.png'), { fullPage: true });
     await ctx.close();
   }
   await browser.close();

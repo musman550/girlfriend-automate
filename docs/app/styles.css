@@ -43,7 +43,7 @@ html[data-theme=dark] .banner.warn{background:#3a2c14}html[data-theme=dark] .ban
 .res{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface)}
 .res textarea{min-height:76px;border:0;background:var(--bg)}
 .res .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;color:var(--muted);font-size:.8rem}
-.res .meta .grow{flex:1}
+.res .meta .grow{flex:1 1 100%}
 .hist{border-bottom:1px solid var(--line);padding:12px 0}.hist:last-child{border:0}
 .hist time{color:var(--muted);font-size:.78rem}.hist p{margin:.3em 0}
 .pill{display:inline-block;background:var(--surface2);color:var(--brand);border-radius:99px;padding:2px 10px;font-size:.75rem;font-weight:700}
