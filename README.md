@@ -15,6 +15,31 @@
 
 </div>
 
+<!-- AUTO-SEO:START -->
+> **Summary:** Girlfriend Automate generates AI-labeled replies in your chat style. It includes Android SMS auto-reply and Reply Studio for the web and desktop.
+
+**Keywords:** ai-assistant · android · auto-reply · autoresponder · chatbot · gemini · gpt-oss · groq · kotlin · material-design · open-source · relationship · roman-urdu · sms · texting
+
+### FAQ
+
+**Which AI providers does Girlfriend Automate support?**  
+It uses an AI model (Groq or Gemini).
+
+**Does the Android app support WhatsApp or RCS?**  
+Android only handles normal SMS. WhatsApp, Instagram and RCS "chat features" are not supported.
+
+**How can I use Reply Studio?**  
+Open Reply Studio, paste a free key from Groq or Google AI Studio in Settings, add your name and intro, paste a message in Studio and press Generate replies.
+
+### Related projects
+- [json-formatter](https://github.com/musman550/json-formatter): Format, minify and validate JSON in your browser, with exact large numbers, sorted keys and the line and column of the f
+- [number-extractor](https://github.com/musman550/number-extractor): Find every number in your text and list them one per line, with options to remove repeats and sort from low to high.
+- [password-generator](https://github.com/musman550/password-generator): Create strong random passwords in your browser, with adjustable length, character sets and an honest strength estimate.
+- [Website](https://musfiraai.com)
+
+<sub>Generated automatically from this repository's own content. [How this works](https://musman550.github.io/github-traffic-analytics-dashboard/optimizer/)</sub>
+<!-- AUTO-SEO:END -->
+
 ## What is Girlfriend Automate?
 
 Girlfriend Automate writes short, natural replies in **your** chat style using an AI model (Groq or Gemini) and labels every reply as AI. Use it for a partner, friends, family or clients.
