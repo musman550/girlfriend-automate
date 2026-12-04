@@ -123,3 +123,10 @@ test('friendlyError maps statuses', () => {
   assert.match(GA.friendlyError(new Error('Failed to fetch'), 'en'), /Could not reach/);
   assert.match(GA.friendlyError(new Error('NO_KEY'), 'ru'), /Settings/);
 });
+
+test('buildPrompt merges global and per-person notes', () => {
+  const s = Object.assign(base(), { notes: 'never emojis' });
+  const p = GA.buildPrompt(s, '', 'hi', { notes: 'call her jaan' });
+  assert.match(p.system, /never emojis call her jaan/);
+  assert.ok(GA.APP_VERSION);
+});

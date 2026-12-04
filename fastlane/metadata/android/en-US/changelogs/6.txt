@@ -1,0 +1,1 @@
+Security hardening (encrypted keys, HTTPS-only), one-tap in-app updates, new web features.

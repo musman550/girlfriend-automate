@@ -1,6 +1,7 @@
 package com.musfira.smsai
 
 import android.content.Context
+import androidx.core.content.edit
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.DateFormat
@@ -24,23 +25,34 @@ class Prefs(context: Context) {
         // Purani version ki single API key ko naye format mein le aao
         val legacy = sp.getString("apiKey", "") ?: ""
         if (legacy.isNotBlank() && !sp.contains("groqKey") && !sp.contains("geminiKey")) {
-            val e = sp.edit()
-            if (sp.getString("provider", PROVIDER_GROQ) == PROVIDER_GEMINI) e.putString("geminiKey", legacy)
-            else e.putString("groqKey", legacy)
-            e.apply()
+            val target = if (sp.getString("provider", PROVIDER_GROQ) == PROVIDER_GEMINI) "geminiKey" else "groqKey"
+            sp.edit { putString(target, legacy) }
+        }
+    }
+
+    init {
+        // Encrypt keys that an older version stored as plain text
+        for (k in listOf("groqKey", "geminiKey")) {
+            val raw = sp.getString(k, "") ?: ""
+            if (raw.isNotEmpty() && !SecureStore.isEncrypted(raw)) put(k, SecureStore.encrypt(raw))
         }
     }
 
     private fun str(k: String, d: String) = sp.getString(k, d) ?: d
-    private fun put(k: String, v: String) = sp.edit().putString(k, v).apply()
-    private fun putI(k: String, v: Int) = sp.edit().putInt(k, v).apply()
-    private fun putB(k: String, v: Boolean) = sp.edit().putBoolean(k, v).apply()
+    private fun put(k: String, v: String) = sp.edit { putString(k, v) }
+    private fun putI(k: String, v: Int) = sp.edit { putInt(k, v) }
+    private fun putB(k: String, v: Boolean) = sp.edit { putBoolean(k, v) }
 
     var enabled: Boolean get() = sp.getBoolean("enabled", false); set(v) = putB("enabled", v)
     var contacts: String get() = str("contacts", ""); set(v) = put("contacts", v)
     var provider: String get() = str("provider", PROVIDER_GROQ); set(v) = put("provider", v)
-    var groqKey: String get() = str("groqKey", ""); set(v) = put("groqKey", v)
-    var geminiKey: String get() = str("geminiKey", ""); set(v) = put("geminiKey", v)
+    var groqKey: String
+        get() = SecureStore.decrypt(str("groqKey", ""))
+        set(v) = put("groqKey", SecureStore.encrypt(v))
+    var geminiKey: String
+        get() = SecureStore.decrypt(str("geminiKey", ""))
+        set(v) = put("geminiKey", SecureStore.encrypt(v))
+    var lastUpdateCheck: Long get() = sp.getLong("lastUpdateCheck", 0L); set(v) = sp.edit { putLong("lastUpdateCheck", v) }
     var groqModel: String get() = str("groqModel2", DEFAULT_GROQ_MODEL); set(v) = put("groqModel2", v)
     var geminiModel: String get() = str("geminiModel2", DEFAULT_GEMINI_MODEL); set(v) = put("geminiModel2", v)
     var fallbackEnabled: Boolean get() = sp.getBoolean("fallback", true); set(v) = putB("fallback", v)
@@ -57,7 +69,7 @@ class Prefs(context: Context) {
     var endHour: Int get() = sp.getInt("endHour", 8); set(v) = putI("endHour", v)
     var stopWords: String get() = str("stopWords", "stop, unsubscribe"); set(v) = put("stopWords", v)
     var urgentWords: String get() = str("urgentWords", "urgent, emergency, hospital, accident, ambulance"); set(v) = put("urgentWords", v)
-    var pausedUntil: Long get() = sp.getLong("pausedUntil", 0L); set(v) = sp.edit().putLong("pausedUntil", v).apply()
+    var pausedUntil: Long get() = sp.getLong("pausedUntil", 0L); set(v) = sp.edit { putLong("pausedUntil", v) }
     var sentCount: Int get() = sp.getInt("sentCount", 0); set(v) = putI("sentCount", v)
     var lastLog: String get() = str("lastLog", "Abhi tak koi activity nahi."); set(v) = put("lastLog", v)
 
@@ -72,7 +84,7 @@ class Prefs(context: Context) {
     fun setModelFor(p: String, m: String) { if (p == PROVIDER_GEMINI) geminiModel = m else groqModel = m }
 
     fun lastReplyAt(key: String): Long = sp.getLong("last_$key", 0L)
-    fun setLastReplyAt(key: String, t: Long) = sp.edit().putLong("last_$key", t).apply()
+    fun setLastReplyAt(key: String, t: Long) = sp.edit { putLong("last_$key", t) }
 
     fun isActive(): Boolean = enabled && System.currentTimeMillis() >= pausedUntil
 
@@ -95,10 +107,10 @@ class Prefs(context: Context) {
 
     // ---- Mute (recipient ne STOP likha) ----
     private fun muted(): MutableSet<String> = sp.getStringSet("muted", emptySet())!!.toMutableSet()
-    fun mute(key: String) = sp.edit().putStringSet("muted", muted().apply { add(key) }).apply()
+    fun mute(key: String) = sp.edit { putStringSet("muted", muted().apply { add(key) }) }
     fun isMuted(key: String) = key in muted()
     fun mutedCount() = muted().size
-    fun clearMuted() = sp.edit().remove("muted").apply()
+    fun clearMuted() = sp.edit { remove("muted") }
 
     // ---- Hourly cap ----
     fun hourlyAllowed(): Boolean {
@@ -107,7 +119,7 @@ class Prefs(context: Context) {
         var cnt = sp.getInt("hourCount", 0)
         if (now - start > 3_600_000L) { start = now; cnt = 0 }
         if (cnt >= maxPerHour) return false
-        sp.edit().putLong("hourStart", start).putInt("hourCount", cnt + 1).apply()
+        sp.edit { putLong("hourStart", start).putInt("hourCount", cnt + 1) }
         return true
     }
 
@@ -158,7 +170,7 @@ class Prefs(context: Context) {
         } catch (e: Exception) { "History parh nahi saka." }
     }
 
-    fun clearHistory() = sp.edit().remove("history").apply()
+    fun clearHistory() = sp.edit { remove("history") }
 
     companion object {
         const val PROVIDER_GROQ = "groq"

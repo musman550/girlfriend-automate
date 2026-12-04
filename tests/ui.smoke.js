@@ -72,6 +72,16 @@ const confirmAnswers = [true];
   assert.match(body.messages[1].content, /hospital/);
   assert.match(cards[0].querySelector('a[href^="sms:"]').getAttribute('href'), /^sms:\?&body=123%20meri%20jaan/);
 
+  // 4b. profiles + regenerate
+  assert.strictEqual($('#resultActions').hidden, false, 'regenerate visible after results');
+  type('#profileNotes', 'call her jaan'); type('#profileName', 'Ayesha'); click('#saveProfile');
+  assert.strictEqual($('#profile').value, 'Ayesha', 'profile saved and selected');
+  assert.strictEqual(JSON.parse(w.localStorage.getItem('ga.v1.settings')).profiles[0].notes, 'call her jaan');
+  click('#regenBtn'); await tick(80);
+  const lastBody = JSON.parse(calls.filter((c) => /chat\/completions/.test(c.url)).pop().init.body);
+  assert.match(lastBody.messages[0].content, /call her jaan/, 'profile notes reach the prompt');
+  click('#delProfile'); assert.strictEqual($('#profile').value, '');
+
   // 5. copy + history
   cards[0].querySelector('button').dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await tick();
   assert.match(w.__copied, /pehla jawab/);

@@ -23,13 +23,11 @@ object Notifier {
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     private fun ensure(ctx: Context) {
-        if (Build.VERSION.SDK_INT >= 26) {
-            val nm = ctx.getSystemService(NotificationManager::class.java)
-            if (nm.getNotificationChannel(CHANNEL) == null) {
-                nm.createNotificationChannel(
-                    NotificationChannel(CHANNEL, "Girlfriend Automate alerts", NotificationManager.IMPORTANCE_HIGH)
-                )
-            }
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(CHANNEL) == null) {
+            nm.createNotificationChannel(
+                NotificationChannel(CHANNEL, "Girlfriend Automate alerts", NotificationManager.IMPORTANCE_HIGH)
+            )
         }
     }
 

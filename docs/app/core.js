@@ -5,6 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  var APP_VERSION = '1.5.0';
   var DEFAULT_MODELS = { groq: 'openai/gpt-oss-20b', gemini: 'gemini-3.5-flash' };
   var PREFERRED = {
     groq: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'qwen/qwen3.6-27b'],
@@ -36,6 +37,7 @@
     notes: '',
     language: 'roman_urdu', tone: 'warm', count: 3,
     urgentWords: 'urgent, emergency, hospital, accident, ambulance',
+    profiles: [],
     theme: 'auto', uiLang: 'en'
   };
 
@@ -125,7 +127,7 @@
     var lang = LANGS[opts.language || s.language] || LANGS.roman_urdu;
     var tone = TONES[opts.tone || s.tone] || TONES.warm;
     var n = Math.min(Math.max(parseInt(opts.count || s.count, 10) || 3, 1), 5);
-    var notes = String(s.notes || '').trim().slice(0, 600);
+    var notes = [String(s.notes || '').trim(), String(opts.notes || '').trim()].filter(Boolean).join(' ').slice(0, 800);
     var system = [
       'You write SMS reply drafts on behalf of ' + name + ', who is currently unavailable. You are ' + name + "'s AI assistant.",
       'Language: ' + lang + '.',
@@ -298,7 +300,7 @@
   }
 
   return {
-    DEFAULT_MODELS: DEFAULT_MODELS, DEFAULT_SETTINGS: DEFAULT_SETTINGS, LANGS: LANGS, TONES: TONES,
+    APP_VERSION: APP_VERSION, DEFAULT_MODELS: DEFAULT_MODELS, DEFAULT_SETTINGS: DEFAULT_SETTINGS, LANGS: LANGS, TONES: TONES,
     HttpError: HttpError, effectiveIntro: effectiveIntro, compose: compose, smsInfo: smsInfo,
     detectUrgent: detectUrgent, parseReplies: parseReplies, buildPrompt: buildPrompt,
     filterModels: filterModels, listModels: listModels, pickModel: pickModel,

@@ -1,20 +1,74 @@
 {
   "name": "girlfriend-automate-desktop",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Girlfriend Automate - Reply Studio for desktop",
   "main": "main.js",
   "author": "Girlfriend Automate contributors",
   "license": "MIT",
-  "scripts": { "start": "electron .", "dist": "electron-builder --publish never" },
-  "devDependencies": { "electron": "33.2.0", "electron-builder": "25.1.8" },
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "^26.0.12"
+  },
   "build": {
     "appId": "com.musfira.girlfriendautomate",
     "productName": "Girlfriend Automate",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "app/**", "assets/**"],
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "artifactName": "GirlfriendAutomate-Windows.${ext}" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
-    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "artifactName": "GirlfriendAutomate-macOS.${ext}", "category": "public.app-category.productivity", "identity": null },
-    "linux": { "target": ["AppImage"], "artifactName": "GirlfriendAutomate-Linux.${ext}", "category": "Utility" }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**",
+      "assets/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "GirlfriendAutomate-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "GirlfriendAutomate-macOS.${ext}",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "artifactName": "GirlfriendAutomate-Linux.${ext}",
+      "category": "Utility"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "musman550",
+        "repo": "girlfriend-automate",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "6.8.12"
   }
 }
