@@ -21,7 +21,7 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright axe-core html-validate
           npx playwright install --with-deps chromium firefox webkit
       - name: Validate HTML
-        run: npx html-validate -c tests/htmlvalidate.json docs/index.html docs/app/index.html docs/404.html
+        run: npx html-validate -c tests/htmlvalidate.json docs/index.html docs/app/index.html docs/404.html docs/guides/*.html
       - name: Real-browser tests
         run: node tests/e2e.mjs
       - name: "Publish screenshots (pre-release qa-screens)"

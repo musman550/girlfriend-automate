@@ -37,9 +37,49 @@
     notes: '',
     language: 'roman_urdu', tone: 'warm', count: 3,
     urgentWords: 'urgent, emergency, hospital, accident, ambulance',
-    profiles: [],
+    profiles: [], samples: [],
     theme: 'auto', uiLang: 'en'
   };
+
+
+  /* ---------- chat import (WhatsApp export .txt) ---------- */
+  var SKIP_TEXT = /^(<media omitted>|<attached:.*>|image omitted|video omitted|audio omitted|sticker omitted|gif omitted|document omitted|this message was deleted|you deleted this message|null)$/i;
+  var LINE_RE = /^\[?(\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}),?\s+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[APap]\.?[Mm]\.?)?)\]?\s*(?:-\s*)?([^:]{1,40}?):\s(.*)$/;
+
+  function parseChatExport(text) {
+    var lines = String(text || '').replace(/[\u200e\u200f\u202a-\u202e]/g, '').replace(/[\u202f\u00a0]/g, ' ').replace(/\r/g, '').split('\n');
+    var messages = [], last = null, counts = {};
+    lines.forEach(function (line) {
+      var m = LINE_RE.exec(line);
+      if (m) {
+        last = { who: m[3].trim(), text: m[4].trim() };
+        messages.push(last);
+      } else if (last && line.trim()) {
+        last.text += ' ' + line.trim();
+      }
+    });
+    messages = messages.filter(function (x) { return x.text && !SKIP_TEXT.test(x.text); });
+    messages.forEach(function (x) { counts[x.who] = (counts[x.who] || 0) + 1; });
+    var speakers = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })
+      .map(function (n) { return { name: n, count: counts[n] }; });
+    return { speakers: speakers, messages: messages };
+  }
+
+  function transcript(messages, me, max) {
+    return messages.slice(-(max || 30)).map(function (x) { return (x.who === me ? 'Me: ' : 'Them: ') + x.text.slice(0, 300); }).join('\n');
+  }
+
+  /** Up to n short messages written by "me", spread over the last 500 messages, no duplicates. */
+  function styleSamples(messages, me, n) {
+    n = n || 12;
+    var mine = messages.slice(-500).filter(function (x) { return x.who === me && x.text.length >= 3 && x.text.length <= 140 && !/https?:\/\//i.test(x.text); });
+    var seen = {}, uniq = [];
+    mine.forEach(function (x) { var k = x.text.toLowerCase(); if (!seen[k]) { seen[k] = 1; uniq.push(x.text); } });
+    if (uniq.length <= n) return uniq;
+    var out = [], step = uniq.length / n;
+    for (var i = 0; i < n; i++) out.push(uniq[Math.floor(i * step)]);
+    return out;
+  }
 
   function HttpError(status, body) {
     var e = new Error('HTTP ' + status + (body ? ': ' + body : ''));
@@ -127,6 +167,7 @@
     var lang = LANGS[opts.language || s.language] || LANGS.roman_urdu;
     var tone = TONES[opts.tone || s.tone] || TONES.warm;
     var n = Math.min(Math.max(parseInt(opts.count || s.count, 10) || 3, 1), 5);
+    var samples = (opts.samples || []).slice(0, 12).map(function (x) { return String(x).replace(/\s+/g, ' ').trim().slice(0, 140); }).filter(Boolean);
     var notes = [String(s.notes || '').trim(), String(opts.notes || '').trim()].filter(Boolean).join(' ').slice(0, 800);
     var system = [
       'You write SMS reply drafts on behalf of ' + name + ', who is currently unavailable. You are ' + name + "'s AI assistant.",
@@ -138,6 +179,7 @@
       '- Never claim to be human and never deny being an AI.',
       '- Do not make promises, share money or private details. If the message is serious or urgent, say that ' + name + ' will reply personally soon.',
       notes ? 'Extra style notes from ' + name + ': ' + notes : '',
+      samples.length ? 'Examples of how ' + name + ' really writes (match this style and vocabulary, never copy them word for word):\n' + samples.map(function (x) { return '- ' + x; }).join('\n') : '',
       'Output ONLY JSON in this exact shape: {"replies":["...","..."]} with ' + n + ' different options.'
     ].filter(Boolean).join('\n');
     var chatText = String(chat || '').trim();
@@ -301,6 +343,7 @@
 
   return {
     APP_VERSION: APP_VERSION, DEFAULT_MODELS: DEFAULT_MODELS, DEFAULT_SETTINGS: DEFAULT_SETTINGS, LANGS: LANGS, TONES: TONES,
+    parseChatExport: parseChatExport, transcript: transcript, styleSamples: styleSamples,
     HttpError: HttpError, effectiveIntro: effectiveIntro, compose: compose, smsInfo: smsInfo,
     detectUrgent: detectUrgent, parseReplies: parseReplies, buildPrompt: buildPrompt,
     filterModels: filterModels, listModels: listModels, pickModel: pickModel,

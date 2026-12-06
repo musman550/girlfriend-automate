@@ -46,6 +46,16 @@
       <div id="urgentWarn" hidden role="alert" class="banner err mt10" data-i18n="urgentWarn">This looks urgent. Please reply yourself.</div>
       <label for="chat" data-i18n="chatLabel">Recent chat (optional, helps copy your style)</label>
       <textarea id="chat" rows="4" data-i18n-ph="chatPh" placeholder="Me: kya kar rahe ho?&#10;Them: bas ghar pe hun"></textarea>
+      <div class="importbox">
+        <label for="importFile" data-i18n="importLabel">Import a WhatsApp chat export (.txt) to copy your real style</label>
+        <input type="file" id="importFile" accept=".txt,text/plain">
+        <div id="importPick" hidden>
+          <label for="importMe" data-i18n="importMe">Which name is you?</label>
+          <div class="inline"><select id="importMe"></select><button class="btn sm" id="importApply" type="button" data-i18n="importApply">Use this chat</button></div>
+        </div>
+        <p class="hint"><span id="samplesInfo"></span> <button class="btn sm danger" id="clearSamples" type="button" hidden data-i18n="clearSamples">Clear style examples</button></p>
+        <p class="hint" data-i18n="importPrivacy">The file is read on your device. Only the last lines and a few of your own short messages are sent to the AI when you generate replies.</p>
+      </div>
       <div class="row">
         <div><label for="profile" data-i18n="profileLabel">Profile (per person)</label><select id="profile"></select></div>
         <div><label for="profileName" data-i18n="profileSaveAs">Save current choices as</label><div class="inline"><input type="text" id="profileName" maxlength="40" placeholder="e.g. Ayesha"><button class="btn sm ghost" id="saveProfile" type="button" data-i18n="save">Save</button></div></div>

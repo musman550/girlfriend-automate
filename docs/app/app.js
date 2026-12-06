@@ -11,6 +11,10 @@
   /* ---------- i18n ---------- */
   var I18N = {
     en: {
+      importLabel: 'Import a WhatsApp chat export (.txt) to copy your real style', importMe: 'Which name is you?',
+      importApply: 'Use this chat', clearSamples: 'Clear style examples',
+      importPrivacy: 'The file is read on your device. Only the last lines and a few of your own short messages are sent to the AI when you generate replies.',
+      importFail: 'Could not find messages in that file. Use WhatsApp, Export chat, Without media.', importDone: 'Chat imported', samplesNone: 'No style examples yet.', samplesCount: 'style examples saved: ',
       updateReady: 'A new version is ready.', reload: 'Reload', profileLabel: 'Profile (per person)',
       profileSaveAs: 'Save current choices as', save: 'Save', profileNotes: 'Notes for this person (optional)',
       deleteProfile: 'Delete profile', regenerate: 'Regenerate', share: 'Share', noProfile: 'No profile',
@@ -47,6 +51,10 @@
       themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', show: 'Show', hide: 'Hide', segs: 'SMS parts'
     },
     ru: {
+      importLabel: 'WhatsApp chat export (.txt) import karein taake aap ki asli style copy ho', importMe: 'In mein se aap kaun hain?',
+      importApply: 'Yeh chat use karein', clearSamples: 'Style examples saaf karein',
+      importPrivacy: 'File sirf aap ke device par parhi jati hai. Reply banate waqt sirf aakhri kuch lines aur aap ke chhote messages AI ko jate hain.',
+      importFail: 'File mein messages nahi mile. WhatsApp mein Export chat, Without media chunein.', importDone: 'Chat import ho gayi', samplesNone: 'Abhi style examples nahi hain.', samplesCount: 'style examples save hain: ',
       updateReady: 'Naya version tayyar hai.', reload: 'Reload', profileLabel: 'Profile (har shakhs ke liye)',
       profileSaveAs: 'Maujooda choices is naam se save karein', save: 'Save', profileNotes: 'Is shakhs ke liye notes (optional)',
       deleteProfile: 'Profile delete karein', regenerate: 'Dobara banayein', share: 'Share', noProfile: 'Koi profile nahi',
@@ -149,7 +157,7 @@
     document.documentElement.lang = lang === 'ru' ? 'ur-Latn' : 'en';
     $('#langBtn').textContent = lang === 'ru' ? 'RU' : 'EN';
     $('#langBtn').setAttribute('aria-label', $('#langBtn').textContent + ' - change language');
-    fillSelects(); refreshProfiles($('#profile').value); applyTheme(); renderHistory(); updatePlatforms();
+    fillSelects(); refreshProfiles($('#profile').value); updateSamplesInfo(); applyTheme(); renderHistory(); updatePlatforms();
   }
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
@@ -271,12 +279,13 @@
     var p = currentProfile(); $('#delProfile').hidden = !p;
     if (p) { $('#tone').value = p.tone; $('#language').value = p.language; $('#profileNotes').value = p.notes || ''; readStudio(); }
     else $('#profileNotes').value = '';
+    updateSamplesInfo();
   }
   function onSaveProfile() {
     var name = $('#profileName').value.trim();
     if (!name) { toast(t('needProfileName')); return; }
     readStudio();
-    var p = { name: name, tone: state.tone, language: state.language, notes: $('#profileNotes').value.trim() };
+    var p = { name: name, tone: state.tone, language: state.language, notes: $('#profileNotes').value.trim(), samples: effectiveSamples() };
     state.profiles = (state.profiles || []).filter(function (x) { return x.name !== name; }).concat([p]).slice(-30);
     save(); refreshProfiles(name); $('#profileName').value = ''; toast(t('profileSaved'));
   }
@@ -292,6 +301,48 @@
     ta.rows = Math.min(10, Math.max(2, lines));
   }
 
+  /* ---------- chat import ---------- */
+  var imported = null;
+  function effectiveSamples() {
+    var p = currentProfile();
+    return p && p.samples && p.samples.length ? p.samples : (state.samples || []);
+  }
+  function updateSamplesInfo() {
+    var n = effectiveSamples().length;
+    $('#samplesInfo').textContent = n ? t('samplesCount') + n : t('samplesNone');
+    $('#clearSamples').hidden = !n;
+  }
+  function onImportFile() {
+    var f = $('#importFile').files && $('#importFile').files[0];
+    $('#importPick').hidden = true; imported = null;
+    if (!f) return;
+    if (f.size > 8 * 1024 * 1024) { toast(t('importFail')); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var r = GA.parseChatExport(String(fr.result || ''));
+      if (r.messages.length < 2 || !r.speakers.length) { toast(t('importFail')); return; }
+      imported = r;
+      var sel = $('#importMe'); sel.textContent = '';
+      r.speakers.slice(0, 8).forEach(function (sp) { var o = el('option', '', sp.name + ' (' + sp.count + ')'); o.value = sp.name; sel.appendChild(o); });
+      $('#importPick').hidden = false;
+    };
+    fr.onerror = function () { toast(t('importFail')); };
+    fr.readAsText(f);
+  }
+  function onImportApply() {
+    if (!imported) return;
+    var me = $('#importMe').value, samples = GA.styleSamples(imported.messages, me, 12);
+    $('#chat').value = GA.transcript(imported.messages, me, 30); autosize($('#chat'));
+    var p = currentProfile();
+    if (p) { p.samples = samples; } else { state.samples = samples; }
+    save(); updateSamplesInfo(); $('#importPick').hidden = true; $('#importFile').value = ''; imported = null; toast(t('importDone'));
+  }
+  function onClearSamples() {
+    var p = currentProfile();
+    if (p) p.samples = []; else state.samples = [];
+    save(); updateSamplesInfo();
+  }
+
   /* ---------- studio ---------- */
   function readStudio() {
     state.tone = $('#tone').value; state.language = $('#language').value;
@@ -305,7 +356,7 @@
     btn.disabled = true; setStatus(status, t('thinking')); $('#results').textContent = ''; $('#resultActions').hidden = true;
     try {
       var out = await GA.generate(state, $('#chat').value, incoming,
-        { tone: state.tone, language: state.language, count: state.count, notes: $('#profileNotes').value }, apiFetch);
+        { tone: state.tone, language: state.language, count: state.count, notes: $('#profileNotes').value, samples: effectiveSamples() }, apiFetch);
       applyModelSwitch(out); renderResults(out.replies, incoming); $('#resultActions').hidden = false; setStatus(status, t('done'), 'ok');
     } catch (e) { setStatus(status, GA.friendlyError(e, lang), 'err'); }
     btn.disabled = false;
@@ -407,6 +458,9 @@
     $('#regenBtn').addEventListener('click', onGenerate);
     $('#profile').addEventListener('change', onProfileChange);
     $('#saveProfile').addEventListener('click', onSaveProfile);
+    $('#importFile').addEventListener('change', onImportFile);
+    $('#importApply').addEventListener('click', onImportApply);
+    $('#clearSamples').addEventListener('click', onClearSamples);
     $('#delProfile').addEventListener('click', onDeleteProfile);
     $('#incoming').addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); onGenerate(); }
