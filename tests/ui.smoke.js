@@ -41,6 +41,9 @@ const confirmAnswers = [true];
   const type = (s, v) => { $(s).value = v; $(s).dispatchEvent(new w.Event('input', { bubbles: true })); };
   const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 
+  // 0. hidden controls really are hidden (CSS must not override the hidden attribute)
+  assert.match(w.getComputedStyle($('#delProfile')).display, /none/, 'delete-profile button hidden');
+
   // 1. hash routing opened Settings, no key banner shown in Studio
   assert.ok($('#panel-settings').classList.contains('active'), 'hash #settings opens Settings');
   assert.strictEqual($('#noKey').hidden, false, 'no-key banner visible before key is added');

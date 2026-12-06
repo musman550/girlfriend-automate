@@ -97,6 +97,9 @@ for (const name of only) {
       if (!tb || Math.abs(tb.y + tb.height - h) > 2) fail(`${label}: bottom tab bar not pinned to bottom (${JSON.stringify(tb)})`);
     }
     if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await shoot(page, path.join(out, `app-top-${name}-${w}.png`));
+    for (const sel of ['#delProfile', '#clearSamples', '#installBtn']) {
+      if (await page.isVisible(sel)) fail(`${label}: ${sel} should be hidden on first load`);
+    }
     await page.fill('#groqKey', 'gsk_test_key'); await page.fill('#ownerName', 'Asad'); await page.fill('#intro', '123 meri jaan');
     await page.click('.tab[data-tab=studio]');
     if ((await overflow(page)) > 1) fail(`${label}: app studio overflow`);
@@ -143,6 +146,7 @@ for (const name of only) {
       await page.goto(base + '/app/#studio', { waitUntil: 'load' });
       await page.fill('#incoming', 'Kahan ho? Reply hi nahi kar rahe');
       await page.click('#generateBtn'); await page.waitForSelector('.res');
+      await page.evaluate(() => window.scrollTo(0, document.querySelector('#generateBtn').getBoundingClientRect().top + window.scrollY - 96));
       await shoot(page, path.join(out, `studio-${w}.png`));
       await ctx.close();
     }
