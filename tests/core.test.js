@@ -130,3 +130,46 @@ test('buildPrompt merges global and per-person notes', () => {
   assert.match(p.system, /never emojis call her jaan/);
   assert.ok(GA.APP_VERSION);
 });
+
+const ANDROID = [
+  '\u200e12/31/23, 10:15 PM - Messages and calls are end-to-end encrypted. No one outside of this chat can read them.',
+  '12/31/23, 10:16 PM - Asad: kya kar rahi ho?',
+  '12/31/23, 10:17 PM - Ayesha: bas ghar pe hun',
+  'tum batao',
+  '12/31/23, 10:18 PM - Asad: <Media omitted>',
+  '12/31/23, 10:19 PM - Asad: main bhi free hun yaar',
+  '12/31/23, 10:20 PM - Asad: https://example.com/link',
+].join('\n');
+const IOS = [
+  '[31/12/2023, 22:15:03] Asad: assalam o alaikum',
+  '[31/12/2023, 22:16:10] Ayesha: walaikum assalam',
+  '[31/12/2023, 22:17:00] Ayesha: This message was deleted',
+].join('\n');
+
+test('parseChatExport handles Android and iOS exports', () => {
+  const a = GA.parseChatExport(ANDROID);
+  assert.deepStrictEqual(a.speakers.map((s) => s.name), ['Asad', 'Ayesha']);
+  assert.strictEqual(a.messages.find((m) => m.who === 'Ayesha').text, 'bas ghar pe hun tum batao', 'multi-line message joined');
+  assert.ok(!a.messages.some((m) => /Media omitted/.test(m.text)), 'media placeholders dropped');
+  assert.ok(!a.messages.some((m) => /end-to-end/.test(m.text)), 'system line is not a message');
+  const i = GA.parseChatExport(IOS);
+  assert.strictEqual(i.messages.length, 2, 'deleted message dropped');
+  assert.strictEqual(i.messages[0].who, 'Asad');
+  assert.strictEqual(GA.parseChatExport('hello world').messages.length, 0);
+});
+
+test('transcript and styleSamples', () => {
+  const a = GA.parseChatExport(ANDROID);
+  assert.match(GA.transcript(a.messages, 'Asad', 30), /^Me: kya kar rahi ho\?\nThem: bas ghar pe hun tum batao/);
+  const s = GA.styleSamples(a.messages, 'Asad', 12);
+  assert.deepStrictEqual(s, ['kya kar rahi ho?', 'main bhi free hun yaar'], 'links excluded, only my messages');
+  const many = Array.from({ length: 100 }, (_, i) => ({ who: 'Me', text: 'message number ' + i }));
+  assert.strictEqual(GA.styleSamples(many, 'Me', 12).length, 12);
+});
+
+test('buildPrompt includes style examples', () => {
+  const p = GA.buildPrompt(base(), '', 'hi', { samples: ['yaar kya haal', 'theek hun'] });
+  assert.match(p.system, /really writes/);
+  assert.match(p.system, /- yaar kya haal/);
+  assert.ok(!/really writes/.test(GA.buildPrompt(base(), '', 'hi', {}).system));
+});

@@ -82,6 +82,21 @@ const confirmAnswers = [true];
   assert.match(lastBody.messages[0].content, /call her jaan/, 'profile notes reach the prompt');
   click('#delProfile'); assert.strictEqual($('#profile').value, '');
 
+  // 4c. import a WhatsApp export and use it for style
+  const exportTxt = '12/31/23, 10:16 PM - Asad: kya kar rahi ho?\n12/31/23, 10:17 PM - Ayesha: bas ghar pe hun\n12/31/23, 10:18 PM - Asad: main bhi free hun yaar';
+  const file = new w.File([exportTxt], 'chat.txt', { type: 'text/plain' });
+  Object.defineProperty($('#importFile'), 'files', { value: [file], configurable: true });
+  $('#importFile').dispatchEvent(new w.Event('change', { bubbles: true })); await tick(80);
+  assert.strictEqual($('#importPick').hidden, false, 'speaker picker shown');
+  $('#importMe').value = 'Asad'; click('#importApply');
+  assert.match($('#chat').value, /^Me: kya kar rahi ho\?/);
+  assert.ok(JSON.parse(w.localStorage.getItem('ga.v1.settings')).samples.length >= 1, 'style samples saved');
+  assert.match($('#samplesInfo').textContent, /1|2/);
+  click('#generateBtn'); await tick(80);
+  const sBody = JSON.parse(calls.filter((c) => /chat\/completions/.test(c.url)).pop().init.body);
+  assert.match(sBody.messages[0].content, /really writes/, 'style examples reach the prompt');
+  click('#clearSamples'); assert.strictEqual($('#samplesInfo').textContent.length > 0, true);
+
   // 5. copy + history
   cards[0].querySelector('button').dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await tick();
   assert.match(w.__copied, /pehla jawab/);

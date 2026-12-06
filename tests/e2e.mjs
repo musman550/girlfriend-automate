@@ -81,6 +81,12 @@ for (const name of only) {
     if (dlLinks.length < 6) fail(`${label}: landing download buttons missing`);
     if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await shoot(page, path.join(out, `landing-${name}-${w}.png`));
 
+    for (const g of ['groq-api-key', 'android-sms-auto-reply', 'whatsapp-chat-export-style']) {
+      await page.goto(`${base}/guides/${g}.html`, { waitUntil: 'load' });
+      if ((await overflow(page)) > 1) fail(`${label}: guide ${g} horizontal overflow`);
+      if (!(await page.isVisible('main h1'))) fail(`${label}: guide ${g} has no visible heading`);
+    }
+
     // app
     await page.goto(base + '/app/#settings', { waitUntil: 'load' });
     if ((await overflow(page)) > 1) fail(`${label}: app settings overflow`);
@@ -124,6 +130,22 @@ for (const name of only) {
       }
     }
     await ctx.close();
+  }
+
+  // marketing screenshots with realistic sample replies (Chromium only)
+  if (name === 'chromium') {
+    for (const [w, h] of [[375, 812], [1280, 800]]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' });
+      await ctx.addInitScript(() => localStorage.setItem('ga.v1.settings', JSON.stringify({ groqKey: 'demo', ownerName: 'Asad', intro: 'Main {NAME} ka AI assistant hun, {NAME} abhi busy hain.', language: 'roman_urdu', tone: 'warm', count: 3 })));
+      const page = await ctx.newPage(); watch(page, `studio-${w}`);
+      await page.route(/api\.groq\.com/, (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+        body: JSON.stringify({ choices: [{ message: { content: JSON.stringify({ replies: ['Meeting mein hain, shaam ko khud call karenge', 'Thori der mein free hote hi aap se baat karenge', 'Aap ka message mil gaya, jald reply aayega'] }) } }] }) }));
+      await page.goto(base + '/app/#studio', { waitUntil: 'load' });
+      await page.fill('#incoming', 'Kahan ho? Reply hi nahi kar rahe');
+      await page.click('#generateBtn'); await page.waitForSelector('.res');
+      await shoot(page, path.join(out, `studio-${w}.png`));
+      await ctx.close();
+    }
   }
 
   // phone emulation for the Safari engine

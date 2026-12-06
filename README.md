@@ -42,11 +42,14 @@ Installers are built publicly by GitHub Actions with checksums. They are not yet
 
 - Choose who gets replies (Android): type a name or number, or pick from contacts.
 - Your style: reads recent chat and matches your tone in Roman Urdu, Hinglish, English or Urdu script.
+- **Learn your real style:** import a WhatsApp chat export (.txt) in the web or desktop app; a few of your own short messages become style examples (processed on your device).
 - Custom intro and persona, with `{NAME}` for your name.
 - Approve mode, urgent words, stop words, reply delay, cooldown, hourly cap and active hours (Android).
 - Two AI providers with automatic fallback, live model picker and connection test.
 - History, export, dark and light mode, English and Roman Urdu interface.
 - Private by design: no accounts, no servers, no analytics. Keys stay on your device.
+
+Guides: [free API key](https://musman550.github.io/girlfriend-automate/guides/groq-api-key.html), [Android auto-reply setup](https://musman550.github.io/girlfriend-automate/guides/android-sms-auto-reply.html), [teach the AI your style](https://musman550.github.io/girlfriend-automate/guides/whatsapp-chat-export-style.html).
 
 ## Using the web app
 
