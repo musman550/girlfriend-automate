@@ -41,7 +41,7 @@ object ChatRepository {
         if (tail.length < 7) return emptyList()
         val out = mutableListOf<ChatMsg>()
         try {
-            context.contentResolver.query(
+            val cursor = context.contentResolver.query(
                 Telephony.Sms.CONTENT_URI,
                 arrayOf(Telephony.Sms.BODY, Telephony.Sms.TYPE),
                 "${Telephony.Sms.ADDRESS} LIKE ? AND ${Telephony.Sms.TYPE} IN (?, ?)",
@@ -51,7 +51,8 @@ object ChatRepository {
                     Telephony.Sms.MESSAGE_TYPE_SENT.toString()
                 ),
                 "${Telephony.Sms.DATE} DESC LIMIT $limit"
-            )?.use { c ->
+            )
+            cursor?.use { c ->
                 while (c.moveToNext()) {
                     val body = c.getString(0)?.trim().orEmpty()
                     if (body.isEmpty()) continue

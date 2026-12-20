@@ -56,6 +56,8 @@ android {
         disable += "GradleDependency"
         // targetSdk 36 is the highest this toolchain can compile against (37 needs a newer Android Gradle Plugin).
         disable += "OldTargetApi"
+        // Gradle patch releases appear weekly; the weekly maintenance job and Dependabot keep tooling current.
+        disable += "AndroidGradlePluginVersion"
     }
 }
 
