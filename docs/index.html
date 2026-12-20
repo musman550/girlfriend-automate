@@ -8,7 +8,7 @@
 <meta name="keywords" content="AI SMS auto reply, AI reply assistant, Android auto responder, text message assistant, open source, Groq, Gemini, Roman Urdu, relationship communication, iPhone, Windows, macOS, Linux">
 <link rel="canonical" href="https://musman550.github.io/girlfriend-automate/">
 <meta name="theme-color" content="#4f46e5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -18,18 +18,7 @@
 <meta property="og:url" content="https://musman550.github.io/girlfriend-automate/">
 <meta property="og:image" content="https://musman550.github.io/girlfriend-automate/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[
-{"@type":"SoftwareApplication","name":"Girlfriend Automate","operatingSystem":"Android 9+, iOS (web app), Windows, macOS, Linux, Web","applicationCategory":"CommunicationApplication","description":"Open-source assistant that writes short AI reply drafts (and on Android can auto-reply to SMS) in the user's style. Every reply is labelled as AI.","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/musman550/girlfriend-automate/releases/latest","codeRepository":"https://github.com/musman550/girlfriend-automate","image":"https://musman550.github.io/girlfriend-automate/assets/og-image.png"},
-{"@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"Is Girlfriend Automate free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is free and MIT licensed. You bring your own free Groq or Gemini API key and pay only your carrier's SMS charges."}},
-{"@type":"Question","name":"Does it tell the other person an AI is replying?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every reply starts with an intro you write, and the app forces the word AI to appear."}},
-{"@type":"Question","name":"Does it work on iPhone?","acceptedAnswer":{"@type":"Answer","text":"Yes, as a web app you add to the Home Screen. Apple does not allow background SMS automation, so on iPhone you copy or send the drafts yourself."}},
-{"@type":"Question","name":"Can it auto-reply by SMS?","acceptedAnswer":{"@type":"Answer","text":"Yes, on Android 9 and newer with the native app."}},
-{"@type":"Question","name":"Does it work with WhatsApp?","acceptedAnswer":{"@type":"Answer","text":"The web app can open WhatsApp with a draft. Automatic WhatsApp replies are not supported."}},
-{"@type":"Question","name":"Where are my API keys stored?","acceptedAnswer":{"@type":"Answer","text":"Only on your own device. There is no server and no account."}}
-]}]}
-</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://musman550.github.io/girlfriend-automate/#org","name":"Musfira AI","url":"https://musfiraai.com/","sameAs":["https://www.youtube.com/@automatewithmusfiraai","https://www.linkedin.com/in/musfira-ai-b3218b39b","https://instagram.com/musma_n55","https://github.com/musman550"]},{"@type":"SoftwareApplication","name":"Girlfriend Automate","operatingSystem":"Android 9+, iOS (web app), Windows, macOS, Linux, Web","applicationCategory":"CommunicationApplication","description":"Open-source assistant that writes short AI reply drafts (and on Android can auto-reply to SMS) in the user's style. Every reply is labelled as AI.","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/musman550/girlfriend-automate/releases/latest","codeRepository":"https://github.com/musman550/girlfriend-automate","image":"https://musman550.github.io/girlfriend-automate/assets/og-image.png","author":{"@id":"https://musman550.github.io/girlfriend-automate/#org"},"publisher":{"@id":"https://musman550.github.io/girlfriend-automate/#org"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Girlfriend Automate free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is free and MIT licensed. You bring your own free Groq or Gemini API key and pay only your carrier's SMS charges."}},{"@type":"Question","name":"Does it tell the other person an AI is replying?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every reply starts with an intro you write, and the app forces the word AI to appear."}},{"@type":"Question","name":"Does it work on iPhone?","acceptedAnswer":{"@type":"Answer","text":"Yes, as a web app you add to the Home Screen. Apple does not allow background SMS automation, so on iPhone you copy or send the drafts yourself."}},{"@type":"Question","name":"Can it auto-reply by SMS?","acceptedAnswer":{"@type":"Answer","text":"Yes, on Android 9 and newer with the native app."}},{"@type":"Question","name":"Does it work with WhatsApp?","acceptedAnswer":{"@type":"Answer","text":"The web app can open WhatsApp with a draft. Automatic WhatsApp replies are not supported."}},{"@type":"Question","name":"Where are my API keys stored?","acceptedAnswer":{"@type":"Answer","text":"Only on your own device. There is no server and no account."}}]}]}</script>
 <link rel="stylesheet" href="landing.css">
 </head>
 <body>
@@ -50,7 +39,8 @@
         <a class="btn" href="app/">Open the web app</a>
         <a class="btn alt" id="heroDl" href="#download">Download</a>
       </div>
-      <p class="small">No account. No server. You bring your own free Groq or Gemini key.</p>
+      <p class="small">No account. No server. You bring your own free Groq or Gemini key, or a private local model.</p>
+      <p class="small" id="verline" hidden></p>
     </div>
     <div class="phone" aria-hidden="true">
       <div class="bubble in">Kahan ho? Reply hi nahi kar rahe 😅</div>
@@ -116,7 +106,7 @@
   </main>
 
   <footer>
-    <p>🌐 <a href="https://musfiraai.com/">musfiraai.com</a> <a href="https://www.youtube.com/@automatewithmusfiraai">▶️ YouTube: Automate With Musfira AI</a> <a href="https://www.linkedin.com/in/musfira-ai-b3218b39b">💼 LinkedIn: Musfira AI</a> <a href="https://instagram.com/musma_n55">📸 @musma_n55</a></p>
+    <!-- BRAND:START --><p>🌐 <a href="https://musfiraai.com/">musfiraai.com</a> <a href="https://www.youtube.com/@automatewithmusfiraai">▶️ YouTube: Automate With Musfira AI</a> <a href="https://www.linkedin.com/in/musfira-ai-b3218b39b">💼 LinkedIn: Musfira AI</a> <a href="https://instagram.com/musma_n55">📸 Instagram: @musma_n55</a></p><!-- BRAND:END -->
     <p>Guides: <a href="guides/groq-api-key.html">Free API key</a> <a href="guides/android-sms-auto-reply.html">Android auto-reply</a> <a href="guides/whatsapp-chat-export-style.html">Teach your style</a></p>
     <p>MIT License · Please never use this app to deceive anyone. <a href="https://github.com/musman550/girlfriend-automate/blob/main/PRIVACY.md">Privacy</a> <a href="https://github.com/musman550/girlfriend-automate">Source code</a></p>
   </footer>

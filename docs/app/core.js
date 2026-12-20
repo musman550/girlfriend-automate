@@ -5,8 +5,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var APP_VERSION = '1.5.0';
-  var DEFAULT_MODELS = { groq: 'openai/gpt-oss-20b', gemini: 'gemini-3.5-flash' };
+  var APP_VERSION = '1.6.0';
+  var DEFAULT_MODELS = { groq: 'openai/gpt-oss-20b', gemini: 'gemini-3.5-flash', custom: '' };
   var PREFERRED = {
     groq: ['openai/gpt-oss-20b', 'openai/gpt-oss-120b', 'qwen/qwen3.6-27b'],
     gemini: ['gemini-3.5-flash', 'gemini-3.1-flash-lite', 'gemini-3.6-flash']
@@ -31,6 +31,7 @@
     provider: 'groq',
     groqKey: '', geminiKey: '',
     groqModel: DEFAULT_MODELS.groq, geminiModel: DEFAULT_MODELS.gemini,
+    customUrl: '', customKey: '', customModel: '',
     fallback: true, remember: true,
     ownerName: '',
     intro: 'Main {NAME} ka AI assistant hun, {NAME} abhi busy hain.',
@@ -229,6 +230,38 @@
     return parts.filter(function (p) { return !p.thought; }).map(function (p) { return p.text || ''; }).join('');
   }
 
+
+  /** https anywhere, or http only for this machine (Ollama, LM Studio, llama.cpp ...). */
+  function validBase(url) {
+    var u = String(url || '').trim().replace(/\/+$/, '');
+    if (/^https:\/\/[^\s/]+/i.test(u)) return u;
+    if (/^http:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(u)) return u;
+    return null;
+  }
+
+  async function callCompat(fetchFn, base, key, model, system, user) {
+    var b = validBase(base);
+    if (!b) throw new Error('BAD_URL');
+    var headers = { 'Content-Type': 'application/json' };
+    if (key) headers.Authorization = 'Bearer ' + key;
+    var r = await fetchFn(b + '/chat/completions', {
+      method: 'POST', headers: headers,
+      body: JSON.stringify({ model: model, messages: [{ role: 'system', content: system }, { role: 'user', content: user }], temperature: 0.8, max_tokens: 500 })
+    });
+    if (!r.ok) throw await readError(r);
+    var j = await r.json();
+    return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+  }
+
+  function hasCreds(s, p) {
+    if (p === 'groq') return !!String(s.groqKey || '').trim();
+    if (p === 'gemini') return !!String(s.geminiKey || '').trim();
+    return !!validBase(s.customUrl);
+  }
+  function modelOf(s, p) {
+    return (p === 'groq' ? s.groqModel : p === 'gemini' ? s.geminiModel : s.customModel) || DEFAULT_MODELS[p] || '';
+  }
+
   function filterModels(provider, json) {
     var out = [], i;
     if (provider === 'gemini') {
@@ -250,11 +283,21 @@
     return out.sort();
   }
 
-  async function listModels(provider, key, fetchFn) {
-    if (!String(key || '').trim()) throw new Error('NO_KEY');
-    var r = provider === 'gemini'
-      ? await fetchFn('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key.trim() } })
-      : await fetchFn('https://api.groq.com/openai/v1/models', { headers: { 'Authorization': 'Bearer ' + key.trim() } });
+  async function listModels(provider, s, fetchFn) {
+    var r;
+    if (provider === 'custom') {
+      var b = validBase(s.customUrl);
+      if (!b) throw new Error('BAD_URL');
+      var h = {};
+      if (String(s.customKey || '').trim()) h.Authorization = 'Bearer ' + String(s.customKey).trim();
+      r = await fetchFn(b + '/models', { headers: h });
+    } else {
+      var key = String((provider === 'gemini' ? s.geminiKey : s.groqKey) || '').trim();
+      if (!key) throw new Error('NO_KEY');
+      r = provider === 'gemini'
+        ? await fetchFn('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } })
+        : await fetchFn('https://api.groq.com/openai/v1/models', { headers: { 'Authorization': 'Bearer ' + key } });
+    }
     if (!r.ok) throw await readError(r);
     return filterModels(provider, await r.json());
   }
@@ -270,14 +313,15 @@
     fetchFn = fetchFn || (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
     if (!fetchFn) throw new Error('NO_FETCH');
     var p0 = buildPrompt(s, chat, incoming, opts);
-    var other = s.provider === 'groq' ? 'gemini' : 'groq';
-    var order = [s.provider];
-    if (s.fallback !== false) order.push(other);
+    var all = ['groq', 'gemini', 'custom'];
+    var order = [s.provider].concat(s.fallback === false ? [] : all.filter(function (x) { return x !== s.provider; }));
     var lastErr = null, tried = 0;
 
-    async function attempt(p, key, model) {
-      var raw = p === 'gemini' ? await callGemini(fetchFn, key, model, p0.system, p0.user)
-                               : await callGroq(fetchFn, key, model, p0.system, p0.user);
+    async function attempt(p, model) {
+      var raw;
+      if (p === 'gemini') raw = await callGemini(fetchFn, String(s.geminiKey).trim(), model, p0.system, p0.user);
+      else if (p === 'groq') raw = await callGroq(fetchFn, String(s.groqKey).trim(), model, p0.system, p0.user);
+      else raw = await callCompat(fetchFn, s.customUrl, String(s.customKey || '').trim(), model, p0.system, p0.user);
       var replies = parseReplies(raw, p0.count);
       if (!replies.length) throw new Error('EMPTY');
       return { replies: replies, provider: p, model: model };
@@ -285,19 +329,25 @@
 
     for (var i = 0; i < order.length; i++) {
       var p = order[i];
-      var key = String((p === 'groq' ? s.groqKey : s.geminiKey) || '').trim();
-      if (!key) continue;
+      if (!hasCreds(s, p)) continue;
       tried++;
-      var model = (p === 'groq' ? s.groqModel : s.geminiModel) || DEFAULT_MODELS[p];
+      var model = modelOf(s, p);
       try {
-        return await attempt(p, key, model);
+        if (p === 'custom' && !model) {
+          model = pickModel(p, await listModels(p, s, fetchFn));
+          if (!model) throw new Error('NO_MODEL');
+          var first = await attempt(p, model);
+          first.modelChanged = model;
+          return first;
+        }
+        return await attempt(p, model);
       } catch (e) {
         lastErr = e;
         if (e && e.name === 'HttpError' && (e.status === 400 || e.status === 404)) {
           try {
-            var alt = pickModel(p, await listModels(p, key, fetchFn));
+            var alt = pickModel(p, await listModels(p, s, fetchFn));
             if (alt && alt !== model) {
-              var r = await attempt(p, key, alt);
+              var r = await attempt(p, alt);
               r.modelChanged = alt;
               return r;
             }
@@ -311,7 +361,9 @@
 
   var MSG = {
     en: {
-      NO_KEY: 'Add a Groq or Gemini API key in Settings first.',
+      NO_KEY: 'Add a Groq or Gemini API key (or a custom/local endpoint) in Settings first.',
+      BAD_URL: 'The custom endpoint must start with https:// (or http://localhost for a local model).',
+      NO_MODEL: 'No model was found at that endpoint. Is the server running and a model installed?',
       EMPTY: 'The AI returned an empty answer. Try again.',
       auth: 'The API key was rejected. Check the key in Settings.',
       rate: 'Rate limit reached. Wait a minute and try again.',
@@ -320,7 +372,9 @@
       other: 'Something went wrong: '
     },
     ru: {
-      NO_KEY: 'Pehle Settings mein Groq ya Gemini API key daalein.',
+      NO_KEY: 'Pehle Settings mein Groq ya Gemini API key (ya custom/local endpoint) daalein.',
+      BAD_URL: 'Custom endpoint https:// se shuru hona chahiye (local model ke liye http://localhost).',
+      NO_MODEL: 'Us endpoint par koi model nahi mila. Server chal raha hai aur model installed hai?',
       EMPTY: 'AI ne khaali jawab diya. Dobara try karein.',
       auth: 'API key qubool nahi hui. Settings mein key check karein.',
       rate: 'Limit poori ho gayi. Ek minute ruk kar dobara try karein.',
@@ -333,7 +387,7 @@
   function friendlyError(e, lang) {
     var m = MSG[lang] || MSG.en;
     var msg = (e && e.message) || String(e);
-    if (msg === 'NO_KEY' || msg === 'EMPTY') return m[msg];
+    if (msg === 'NO_KEY' || msg === 'EMPTY' || msg === 'BAD_URL' || msg === 'NO_MODEL') return m[msg];
     if (e && e.status === 401 || e && e.status === 403) return m.auth;
     if (e && e.status === 429) return m.rate;
     if (e && (e.status === 404 || e.status === 400)) return m.model + ' (' + msg + ')';
@@ -346,7 +400,7 @@
     parseChatExport: parseChatExport, transcript: transcript, styleSamples: styleSamples,
     HttpError: HttpError, effectiveIntro: effectiveIntro, compose: compose, smsInfo: smsInfo,
     detectUrgent: detectUrgent, parseReplies: parseReplies, buildPrompt: buildPrompt,
-    filterModels: filterModels, listModels: listModels, pickModel: pickModel,
+    validBase: validBase, filterModels: filterModels, listModels: listModels, pickModel: pickModel,
     generate: generate, friendlyError: friendlyError
   };
 });

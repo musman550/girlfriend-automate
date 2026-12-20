@@ -1,0 +1,7 @@
+/* TEAM */
+Publisher: Musfira AI
+Site: https://musfiraai.com/
+
+/* SITE */
+Standards: HTML5, CSS3, ES5 JavaScript, Content-Security-Policy, WCAG-checked with axe-core
+Software: Kotlin, Electron, GitHub Actions, Playwright

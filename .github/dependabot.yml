@@ -4,7 +4,21 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # needs Android Gradle Plugin 9 / Gradle 9; adopted together with the toolchain upgrade
+      - dependency-name: "gradle-wrapper"
+        update-types: ["version-update:semver-major"]
+    groups:
+      android-libs:
+        patterns: ["androidx.*", "com.google.android.material:*"]
   - package-ecosystem: "github-actions"
     directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: "npm"
+    directory: "/desktop"
     schedule:
       interval: "weekly"

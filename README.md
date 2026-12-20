@@ -70,7 +70,7 @@ Installers are built publicly by GitHub Actions with checksums. They are not yet
 - **Learn your real style:** import a WhatsApp chat export (.txt) in the web or desktop app; a few of your own short messages become style examples (processed on your device).
 - Custom intro and persona, with `{NAME}` for your name.
 - Approve mode, urgent words, stop words, reply delay, cooldown, hourly cap and active hours (Android).
-- Two AI providers with automatic fallback, live model picker and connection test.
+- Three AI routes with automatic fallback: Groq, Gemini, and any OpenAI-compatible endpoint (OpenRouter, Together, or a private local model with Ollama or LM Studio), plus a live model picker and connection test.
 - History, export, dark and light mode, English and Roman Urdu interface.
 - Private by design: no accounts, no servers, no analytics. Keys stay on your device.
 

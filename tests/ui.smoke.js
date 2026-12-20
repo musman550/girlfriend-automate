@@ -24,7 +24,9 @@ const confirmAnswers = [true];
       w.fetch = async (url, init) => {
         calls.push({ url, init });
         const ok = (b) => ({ ok: true, status: 200, json: async () => b, text: async () => JSON.stringify(b) });
-        if (/chat\/completions/.test(url)) return ok({ choices: [{ message: { content: '{"replies":["pehla jawab","doosra jawab","teesra jawab"]}' } }] });
+        if (/chat\/completions/.test(url) && !/localhost/.test(url)) return ok({ choices: [{ message: { content: '{"replies":["pehla jawab","doosra jawab","teesra jawab"]}' } }] });
+        if (/localhost:11434.*\/models/.test(url)) return ok({ data: [{ id: 'llama3.2' }] });
+        if (/localhost:11434.*chat\/completions/.test(url)) return ok({ choices: [{ message: { content: '{"replies":["local pehla","local doosra","local teesra"]}' } }] });
         if (/groq\.com.*models/.test(url)) return ok({ data: [{ id: 'openai/gpt-oss-20b' }, { id: 'whisper-large-v3' }] });
         return { ok: false, status: 404, text: async () => 'nf', json: async () => ({}) };
       };
@@ -100,6 +102,17 @@ const confirmAnswers = [true];
   assert.match(sBody.messages[0].content, /really writes/, 'style examples reach the prompt');
   click('#clearSamples'); assert.strictEqual($('#samplesInfo').textContent.length > 0, true);
 
+  // 4d. custom / local provider (no key needed)
+  click('#clearKeysBtn'); click('.tab[data-tab=settings]');
+  $('#provCustom').checked = true; $('#provCustom').dispatchEvent(new w.Event('change', { bubbles: true }));
+  $('#customPreset').value = 'http://localhost:11434/v1'; $('#customPreset').dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.strictEqual($('#customUrl').value, 'http://localhost:11434/v1');
+  assert.strictEqual($('#noKey').hidden, true, 'a local endpoint counts as configured');
+  click('.tab[data-tab=studio]'); click('#generateBtn'); await tick(120);
+  assert.match(d.querySelector('.res textarea').value, /local pehla$/);
+  assert.ok(calls.some((c) => c.url === 'http://localhost:11434/v1/chat/completions'), 'request went to the local endpoint');
+  assert.strictEqual(JSON.parse(w.localStorage.getItem('ga.v1.settings')).customModel, 'llama3.2', 'model auto-picked and saved');
+
   // 5. copy + history
   cards[0].querySelector('button').dispatchEvent(new w.MouseEvent('click', { bubbles: true })); await tick();
   assert.match(w.__copied, /pehla jawab/);
@@ -112,6 +125,7 @@ const confirmAnswers = [true];
 
   // 7. clear keys really removes them from storage
   click('.tab[data-tab=settings]');
+  type('#customUrl', '');
   click('#clearKeysBtn');
   assert.strictEqual(JSON.parse(w.localStorage.getItem('ga.v1.settings')).groqKey, '');
   assert.strictEqual($('#noKey').hidden, false);

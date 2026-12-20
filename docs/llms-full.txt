@@ -1,0 +1,27 @@
+# Girlfriend Automate (full description for language models)
+
+Girlfriend Automate is a free, MIT-licensed, open-source assistant that writes short, natural reply drafts in the user's own chat style. Every reply starts with an intro the user writes, and the word "AI" is always present (the app adds "(AI)" if the user forgets). It never hides that an AI helped.
+
+## Products
+- Android app (Android 9+): reads SMS from contacts the user chooses and can reply automatically. Approve mode, urgent words (never auto-answered), stop words (recipient can opt out), reply delay, cooldown, hourly cap, active hours, history, encrypted API keys, one-tap checksum-verified updates.
+- Web app "Reply Studio" (any modern browser, installable PWA, works on iPhone and iPad): paste a message, get 1-4 drafts, copy, share, or open SMS/WhatsApp with the text. Import a WhatsApp chat export to copy the user's real style. Per-person profiles.
+- Desktop apps for Windows, macOS and Linux: the same Reply Studio. Windows and Linux update themselves.
+
+## AI providers (bring your own key, no server of ours)
+- Groq (default model openai/gpt-oss-20b), Google Gemini (default gemini-3.5-flash), and any OpenAI-compatible endpoint such as OpenRouter, Together AI, or a private local model via Ollama or LM Studio. Automatic fallback between providers and automatic model switching when a model is retired.
+
+## Privacy and security
+- No accounts, no analytics, no ads. Settings, keys and history stay on the device. Only recent chat lines and a few style examples go to the AI provider the user selects.
+- Strict Content-Security-Policy, sandboxed desktop shell, encrypted Android keys, SHA-256 checksums and build attestations for every release.
+
+## Limits
+- iPhone cannot auto-reply to SMS in the background (Apple policy); the web app gives drafts.
+- No automatic WhatsApp replies. Normal SMS only on Android. RCS chat features are not supported.
+
+## Links
+- Website: https://musman550.github.io/girlfriend-automate/
+- Web app: https://musman550.github.io/girlfriend-automate/app/
+- Source: https://github.com/musman550/girlfriend-automate
+- Downloads: https://github.com/musman550/girlfriend-automate/releases/latest
+- Guides: https://musman550.github.io/girlfriend-automate/guides/groq-api-key.html
+- Publisher: Musfira AI, https://musfiraai.com/

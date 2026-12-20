@@ -1,0 +1,11 @@
+{
+  "_note": "Single source of truth for brand links. Edit here: the daily brand-sync workflow updates the README of every public repo, and tools/apply_brand.py updates the website footers. Add more accounts to the links array.",
+  "owner": "Musfira AI",
+  "website": { "label": "musfiraai.com", "url": "https://musfiraai.com/" },
+  "links": [
+    { "emoji": "▶️", "network": "YouTube", "label": "Automate With Musfira AI", "url": "https://www.youtube.com/@automatewithmusfiraai" },
+    { "emoji": "💼", "network": "LinkedIn", "label": "Musfira AI", "url": "https://www.linkedin.com/in/musfira-ai-b3218b39b" },
+    { "emoji": "📸", "network": "Instagram", "label": "@musma_n55", "url": "https://instagram.com/musma_n55" }
+  ],
+  "sameAs": ["https://github.com/musman550"]
+}

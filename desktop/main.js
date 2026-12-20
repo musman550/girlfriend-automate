@@ -3,11 +3,12 @@ const path = require('path');
 
 const SMOKE = process.env.GA_SMOKE === '1';
 const REPO = 'musman550/girlfriend-automate';
-const API_HOSTS = /^https:\/\/(api\.groq\.com|generativelanguage\.googleapis\.com)\//;
+// https anywhere (cloud providers) or plain http only to this machine (Ollama, LM Studio)
+const ALLOWED_URL = /^(https:\/\/[^\s/]+\/|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/)/;
 
-// Network calls go through the main process: no browser CORS dependency, and only two hosts are allowed.
+// Network calls go through the main process: no browser CORS dependency; only https or localhost URLs are allowed.
 ipcMain.handle('ga-fetch', async (_e, url, init) => {
-  if (!API_HOSTS.test(String(url))) return { status: 400, body: JSON.stringify({ error: 'blocked host' }) };
+  if (!ALLOWED_URL.test(String(url))) return { status: 400, body: JSON.stringify({ error: 'blocked host' }) };
   try {
     const r = await fetch(url, { method: (init && init.method) || 'GET', headers: (init && init.headers) || {}, body: init && init.body });
     return { status: r.status, body: await r.text() };
@@ -78,7 +79,7 @@ async function runSmoke(win) {
   win.webContents.once('did-finish-load', async () => {
     try {
       const r = await win.webContents.executeJavaScript(`(async () => {
-        const blocked = await window.desktopFetch('https://example.com/', {});
+        const blocked = await window.desktopFetch('http://example.com/', {});
         const net = await window.desktopFetch('https://api.groq.com/openai/v1/models', { headers: { Authorization: 'Bearer invalid' } });
         return { ga: !!window.GA, tabs: document.querySelectorAll('.tab').length, bridge: typeof window.desktopFetch,
                  blockedStatus: blocked.status, netStatus: net.status, noRequire: typeof require === 'undefined' && typeof process === 'undefined' };
