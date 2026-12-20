@@ -173,3 +173,34 @@ test('buildPrompt includes style examples', () => {
   assert.match(p.system, /- yaar kya haal/);
   assert.ok(!/really writes/.test(GA.buildPrompt(base(), '', 'hi', {}).system));
 });
+
+test('custom/local provider: URL validation, model auto-pick, no key needed', async () => {
+  assert.strictEqual(GA.validBase('http://localhost:11434/v1/'), 'http://localhost:11434/v1');
+  assert.strictEqual(GA.validBase('https://openrouter.ai/api/v1'), 'https://openrouter.ai/api/v1');
+  assert.strictEqual(GA.validBase('http://example.com/v1'), null, 'plain http only for this machine');
+  assert.strictEqual(GA.validBase('javascript:alert(1)'), null);
+  assert.strictEqual(GA.validBase(''), null);
+  const s = Object.assign({}, GA.DEFAULT_SETTINGS, { provider: 'custom', customUrl: 'http://localhost:11434/v1' });
+  const urls = [];
+  const out = await GA.generate(s, '', 'hi', {}, async (url, init) => {
+    urls.push(url);
+    if (/\/models$/.test(url)) return resp(200, { data: [{ id: 'llama3.2' }, { id: 'nomic-embed-text' }] });
+    assert.ok(!(init.headers && init.headers.Authorization), 'no key means no Authorization header');
+    assert.strictEqual(JSON.parse(init.body).model, 'llama3.2');
+    return groqOk('{"replies":["local reply"]}');
+  });
+  assert.strictEqual(out.provider, 'custom');
+  assert.strictEqual(out.modelChanged, 'llama3.2');
+  assert.deepStrictEqual(urls, ['http://localhost:11434/v1/models', 'http://localhost:11434/v1/chat/completions']);
+  await assert.rejects(GA.generate(Object.assign({}, s, { customUrl: 'ftp://x' }), '', 'hi', {}, async () => groqOk('x')), /NO_KEY/);
+});
+
+test('custom provider is a fallback when Groq fails', async () => {
+  const s = Object.assign(base(), { customUrl: 'https://openrouter.ai/api/v1', customKey: 'or-key', customModel: 'some/model' });
+  const out = await GA.generate(s, '', 'hi', {}, async (url, init) => {
+    if (/groq/.test(url)) return resp(503, {});
+    assert.match(init.headers.Authorization, /Bearer or-key/);
+    return groqOk('{"replies":["via openrouter"]}');
+  });
+  assert.strictEqual(out.provider, 'custom');
+});

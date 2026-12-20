@@ -1,0 +1,5 @@
+Contact: https://github.com/musman550/girlfriend-automate/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en, ur
+Canonical: https://musman550.github.io/girlfriend-automate/.well-known/security.txt
+Policy: https://github.com/musman550/girlfriend-automate/blob/main/SECURITY.md

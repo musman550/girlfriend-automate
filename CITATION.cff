@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Girlfriend Automate"
+type: software
+authors:
+  - name: "Musfira AI"
+    website: "https://musfiraai.com/"
+repository-code: "https://github.com/musman550/girlfriend-automate"
+url: "https://musman550.github.io/girlfriend-automate/"
+license: MIT
+keywords:
+  - ai-assistant
+  - sms
+  - auto-reply
+  - android
+  - llm
+abstract: "Open-source assistant that writes short AI reply drafts in the user's own style, always labelled as AI. Android SMS auto-reply plus web and desktop apps."

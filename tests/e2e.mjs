@@ -77,6 +77,7 @@ for (const name of only) {
     await page.goto(base + '/', { waitUntil: 'load' });
     if (!/Girlfriend Automate/.test(await page.title())) fail(`${label}: landing title missing`);
     if ((await overflow(page)) > 1) fail(`${label}: landing has horizontal overflow`);
+    await page.waitForFunction(() => { const e = document.getElementById('verline'); return e && !e.hidden && /Latest release: v\d/.test(e.textContent); }, null, { timeout: 5000 }).catch(() => fail(`${label}: landing did not show the latest release line`));
     const dlLinks = await page.$$eval('#plats a.btn', (as) => as.map((a) => a.getAttribute('href')));
     if (dlLinks.length < 6) fail(`${label}: landing download buttons missing`);
     if (['chromium', 'webkit'].includes(name) && [375, 1280].includes(w)) await shoot(page, path.join(out, `landing-${name}-${w}.png`));

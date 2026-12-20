@@ -6,7 +6,7 @@
 <title>Reply Studio - Girlfriend Automate | AI reply drafts, always labelled as AI</title>
 <meta name="description" content="Free web app that writes short AI reply drafts for your messages in your style. Bring your own Groq or Gemini key. Works on iPhone, Android, Windows, Mac and Linux.">
 <meta name="theme-color" content="#4f46e5">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.groq.com https://generativelanguage.googleapis.com; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -84,12 +84,28 @@
       <h2 data-i18n="aiEngine">AI engine</h2>
       <div class="check"><input type="radio" name="provider" id="provGroq" value="groq"><label for="provGroq" class="nomargin">Groq (fast, free tier)</label></div>
       <div class="check"><input type="radio" name="provider" id="provGemini" value="gemini"><label for="provGemini" class="nomargin">Google Gemini (free tier)</label></div>
+      <div class="check"><input type="radio" name="provider" id="provCustom" value="custom"><label for="provCustom" class="nomargin" data-i18n="customLabel">Custom or local model (OpenAI-compatible: OpenRouter, Ollama, LM Studio)</label></div>
       <label for="groqKey">Groq API key</label>
       <div class="inline"><input type="password" id="groqKey" autocomplete="new-password" spellcheck="false" placeholder="gsk_..."><button class="icon-btn vis" type="button" data-for="groqKey" aria-label="Show or hide key">Show</button></div>
       <p class="hint"><a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a></p>
       <label for="geminiKey">Gemini API key</label>
       <div class="inline"><input type="password" id="geminiKey" autocomplete="new-password" spellcheck="false" placeholder="AIza..."><button class="icon-btn vis" type="button" data-for="geminiKey" aria-label="Show or hide key">Show</button></div>
       <p class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
+      <div class="importbox" id="customBox">
+        <label for="customPreset" data-i18n="customPreset">Preset</label>
+        <select id="customPreset">
+          <option value="">Choose a preset...</option>
+          <option value="https://openrouter.ai/api/v1">OpenRouter (cloud, many models)</option>
+          <option value="https://api.together.xyz/v1">Together AI (cloud)</option>
+          <option value="http://localhost:11434/v1">Ollama (runs on your computer)</option>
+          <option value="http://localhost:1234/v1">LM Studio (runs on your computer)</option>
+        </select>
+        <label for="customUrl" data-i18n="customUrlLabel">Endpoint URL (base, ending in /v1)</label>
+        <input type="text" id="customUrl" autocomplete="off" spellcheck="false" placeholder="http://localhost:11434/v1">
+        <label for="customKey" data-i18n="customKeyLabel">API key (leave empty for local models)</label>
+        <div class="inline"><input type="password" id="customKey" autocomplete="new-password" spellcheck="false"><button class="icon-btn vis" type="button" data-for="customKey" aria-label="Show or hide key">Show</button></div>
+        <p class="hint" data-i18n="customNote">Local models keep every message on your computer. Ollama needs OLLAMA_ORIGINS to allow this site; Safari blocks http://localhost, use Chrome, Edge, Firefox or the desktop app.</p>
+      </div>
       <label for="model" data-i18n="modelLabel">Model (for the selected engine)</label>
       <input type="text" id="model" autocomplete="off" spellcheck="false">
       <div class="actions"><button class="btn ghost sm" id="modelsBtn" type="button" data-i18n="liveModels">Live models</button><button class="btn ghost sm" id="testBtn" type="button" data-i18n="testApi">Test connection</button></div>
@@ -162,7 +178,7 @@
 </main>
 
 <footer>
-  <p>🌐 <a href="https://musfiraai.com/">musfiraai.com</a> <a href="https://www.youtube.com/@automatewithmusfiraai">YouTube</a> <a href="https://www.linkedin.com/in/musfira-ai-b3218b39b">LinkedIn</a> <a href="https://instagram.com/musma_n55">Instagram</a></p>
+  <!-- BRAND:START --><p>🌐 <a href="https://musfiraai.com/">musfiraai.com</a> <a href="https://www.youtube.com/@automatewithmusfiraai">▶️ YouTube: Automate With Musfira AI</a> <a href="https://www.linkedin.com/in/musfira-ai-b3218b39b">💼 LinkedIn: Musfira AI</a> <a href="https://instagram.com/musma_n55">📸 Instagram: @musma_n55</a></p><!-- BRAND:END -->
   <p>MIT licensed. <a href="https://github.com/musman550/girlfriend-automate">Source</a> · Do not use this app to deceive anyone.</p>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

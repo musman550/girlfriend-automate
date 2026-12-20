@@ -11,6 +11,9 @@
   /* ---------- i18n ---------- */
   var I18N = {
     en: {
+      customLabel: 'Custom or local model (OpenAI-compatible: OpenRouter, Ollama, LM Studio)', customPreset: 'Preset',
+      customUrlLabel: 'Endpoint URL (base, ending in /v1)', customKeyLabel: 'API key (leave empty for local models)',
+      customNote: 'Local models keep every message on your computer. Ollama needs OLLAMA_ORIGINS to allow this site; Safari blocks http://localhost, use Chrome, Edge, Firefox or the desktop app.',
       importLabel: 'Import a WhatsApp chat export (.txt) to copy your real style', importMe: 'Which name is you?',
       importApply: 'Use this chat', clearSamples: 'Clear style examples',
       importPrivacy: 'The file is read on your device. Only the last lines and a few of your own short messages are sent to the AI when you generate replies.',
@@ -51,6 +54,9 @@
       themeAuto: 'Auto', themeLight: 'Light', themeDark: 'Dark', show: 'Show', hide: 'Hide', segs: 'SMS parts'
     },
     ru: {
+      customLabel: 'Custom ya local model (OpenAI-compatible: OpenRouter, Ollama, LM Studio)', customPreset: 'Preset',
+      customUrlLabel: 'Endpoint URL (base, /v1 par khatam)', customKeyLabel: 'API key (local models ke liye khaali chhor dein)',
+      customNote: 'Local model mein har message aap ke computer par rehta hai. Ollama ko is site ke liye OLLAMA_ORIGINS chahiye; Safari http://localhost block karta hai, Chrome, Edge, Firefox ya desktop app use karein.',
       importLabel: 'WhatsApp chat export (.txt) import karein taake aap ki asli style copy ho', importMe: 'In mein se aap kaun hain?',
       importApply: 'Yeh chat use karein', clearSamples: 'Style examples saaf karein',
       importPrivacy: 'File sirf aap ke device par parhi jati hai. Reply banate waqt sirf aakhri kuch lines aur aap ke chhote messages AI ko jate hain.',
@@ -185,10 +191,11 @@
   }
 
   /* ---------- settings binding ---------- */
-  function currentModelKey() { return state.provider === 'gemini' ? 'geminiModel' : 'groqModel'; }
+  function modelKeyFor(p) { return p === 'gemini' ? 'geminiModel' : p === 'custom' ? 'customModel' : 'groqModel'; }
+  function currentModelKey() { return modelKeyFor(state.provider); }
   function updateIntroPreview() { $('#introPreview').textContent = GA.effectiveIntro(state.intro, state.ownerName); }
   function updateNoKey() {
-    var has = (state.groqKey || '').trim() || (state.geminiKey || '').trim();
+    var has = (state.groqKey || '').trim() || (state.geminiKey || '').trim() || GA.validBase(state.customUrl);
     $('#noKey').hidden = !!has;
   }
   function bindText(id, key, after) {
@@ -197,6 +204,11 @@
   }
   function initSettings() {
     bindText('groqKey', 'groqKey', updateNoKey); bindText('geminiKey', 'geminiKey', updateNoKey);
+    bindText('customUrl', 'customUrl', updateNoKey); bindText('customKey', 'customKey');
+    $('#customPreset').addEventListener('change', function () {
+      var v = $('#customPreset').value; if (!v) return;
+      state.customUrl = v; $('#customUrl').value = v; save(); updateNoKey();
+    });
     bindText('ownerName', 'ownerName', updateIntroPreview); bindText('intro', 'intro', updateIntroPreview);
     bindText('notes', 'notes'); bindText('urgentWords', 'urgentWords');
     var model = $('#model'); model.value = state[currentModelKey()];
@@ -234,10 +246,10 @@
     updateIntroPreview(); updateNoKey();
   }
   async function onModels() {
-    var s = $('#settingsStatus'), p = state.provider, key = p === 'gemini' ? state.geminiKey : state.groqKey;
+    var s = $('#settingsStatus'), p = state.provider;
     setStatus(s, t('loadingModels'));
     try {
-      var list = await GA.listModels(p, key, apiFetch);
+      var list = await GA.listModels(p, state, apiFetch);
       var wrap = $('#modelListWrap'); wrap.textContent = '';
       var sel = el('select'); sel.setAttribute('aria-label', t('pickModel'));
       var first = el('option', '', t('pickModel')); first.value = ''; sel.appendChild(first);
@@ -259,7 +271,7 @@
   }
   function applyModelSwitch(out) {
     if (!out || !out.modelChanged) return;
-    state[out.provider === 'gemini' ? 'geminiModel' : 'groqModel'] = out.modelChanged; save();
+    state[modelKeyFor(out.provider)] = out.modelChanged; save();
     if (out.provider === state.provider) $('#model').value = out.modelChanged;
     toast(t('modelSwitched') + out.modelChanged);
   }
