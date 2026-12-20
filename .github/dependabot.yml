@@ -8,6 +8,9 @@ updates:
       # needs Android Gradle Plugin 9 / Gradle 9; adopted together with the toolchain upgrade
       - dependency-name: "gradle-wrapper"
         update-types: ["version-update:semver-major"]
+      # OkHttp 5 needs compileSdk 37 (Android Gradle Plugin 9); adopted with the toolchain upgrade
+      - dependency-name: "com.squareup.okhttp3:okhttp"
+        update-types: ["version-update:semver-major"]
     groups:
       android-libs:
         patterns: ["androidx.*", "com.google.android.material:*"]

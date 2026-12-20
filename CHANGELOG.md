@@ -9,7 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com). Releases are pub
 - Live release info on the website (`docs/version.json`), refreshed by a workflow after every release, plus automatic sitemap dates.
 - Project files: CODE_OF_CONDUCT, CHANGELOG, CITATION.cff, CODEOWNERS, pull request template, AGENTS.md, llms-full.txt, security.txt, humans.txt.
 ### Changed
-- OkHttp 5 and Kotlin 2.4 for the Android app.
+- Kotlin 2.4 for the Android app (OkHttp 5 and the newest androidx need compileSdk 37 and stay pending).
 - Repository security: secret scanning, push protection, Dependabot alerts and private vulnerability reporting enabled.
 
 ## [1.5.x]
