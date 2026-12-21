@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+# Releases are numbered by run, so they must be built and published one after another.
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest

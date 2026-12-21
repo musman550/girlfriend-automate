@@ -30,7 +30,8 @@ def write_if_changed(path, text):
 
 
 def version_json():
-    rel = api(f"/repos/{REPO}/releases/latest")
+    rels = [r for r in api(f"/repos/{REPO}/releases?per_page=30") if not r["prerelease"] and not r["draft"]]
+    rel = max(rels, key=lambda r: [int(x) for x in re.findall(r"\d+", r["tag_name"])])  # highest version, not newest by date
     assets = {a["name"]: {"url": a["browser_download_url"], "size": a["size"]} for a in rel["assets"]}
     data = {"tag": rel["tag_name"], "version": rel["tag_name"].lstrip("v"), "date": rel["published_at"][:10],
             "url": rel["html_url"], "assets": {k: assets[k] for k in WANT if k in assets}}
