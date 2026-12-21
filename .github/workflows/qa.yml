@@ -2,7 +2,7 @@ name: QA (real browsers, accessibility, screenshots)
 
 on:
   pull_request:
-    paths: ["docs/**", "tests/**", ".github/workflows/qa.yml"]
+    paths: ["docs/**", "!docs/version.json", "!docs/sitemap.xml", "!docs/llms.txt", "tests/**", ".github/workflows/qa.yml"]
   workflow_dispatch:
 
 permissions:
