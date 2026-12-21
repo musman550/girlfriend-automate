@@ -25,7 +25,7 @@ jobs:
       - name: Real-browser tests
         run: node tests/e2e.mjs
       - name: "Publish screenshots (pre-release qa-screens)"
-        if: ${{ always() && github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch' }}
+        if: ${{ always() && github.actor != 'dependabot[bot]' && (github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

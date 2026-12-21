@@ -1,9 +1,6 @@
 name: Site refresh (version, sitemap, brand links)
 
 on:
-  workflow_run:
-    workflows: ["Test, build and release (Android + Desktop)"]
-    types: [completed]
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:
@@ -18,7 +15,6 @@ concurrency:
 
 jobs:
   refresh:
-    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
