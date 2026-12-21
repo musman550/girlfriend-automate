@@ -124,7 +124,12 @@ Encrypted API keys on Android, strict Content-Security-Policy on the web, sandbo
 
 ## Self-maintaining project
 
-Tests run on every change. A weekly GitHub Action builds the app, checks that default models still exist (opening a pull request if not), opens an issue if the build breaks and posts AI-written improvement ideas. Dependabot keeps libraries current. Nothing is merged without human review.
+- **Tests on every change:** unit tests, a real Electron smoke test, Chromium, Firefox and WebKit browser tests with accessibility checks, and an Android lint report that must stay at zero findings.
+- **Always current:** after every release a workflow refreshes `docs/version.json` (shown on the website), sitemap dates and the brand footers; a weekly job checks that default AI models still exist and opens a pull request if not.
+- **Dependencies:** Dependabot opens grouped pull requests; safe ones are merged after CI passes.
+- **Brand links:** edit `brand.json`; the daily sync updates every public repository README.
+
+Nothing risky is merged without passing CI. See [AGENTS.md](AGENTS.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## FAQ
 
