@@ -38,11 +38,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: 8.14.9
-      - name: Decode keystore
+      - name: Decode keystore (Dependabot and forks get no secrets, they build a debug APK)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          test -n "$KEYSTORE_BASE64" || { echo "KEYSTORE_BASE64 secret missing"; exit 1; }
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "No signing secrets: debug build only"; exit 0; fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
       - name: Build signed release APK
         env:
@@ -51,7 +51,8 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           set +e
-          gradle :app:assembleRelease --no-daemon -PversionNameOverride=1.5.${{ github.run_number }} -PversionCodeOverride=$((100 + ${{ github.run_number }})) 2>&1 | tee android-build.log
+          if [ -f "$RUNNER_TEMP/release.jks" ]; then task=assembleRelease; else task=assembleDebug; fi
+          gradle :app:$task --no-daemon -PversionNameOverride=1.6.${{ github.run_number }} -PversionCodeOverride=$((100 + ${{ github.run_number }})) 2>&1 | tee android-build.log
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then
             msg=$(grep -A14 "What went wrong" android-build.log | head -24 | sed ':a;N;$!ba;s/\n/%0A/g')
@@ -74,7 +75,7 @@ jobs:
           gh release delete qa-lint --yes --cleanup-tag --repo "${{ github.repository }}" || true
           gh release create qa-lint lint.txt --prerelease --repo "${{ github.repository }}" --title "Lint report (automatic)" --notes "Latest Android lint and Kotlin warnings."
       - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk GirlfriendAutomate.apk
+        run: cp "$(ls app/build/outputs/apk/*/app-*.apk | head -1)" GirlfriendAutomate.apk
       - uses: actions/upload-artifact@v7
         with:
           name: android
@@ -112,7 +113,7 @@ jobs:
         shell: bash
         working-directory: desktop
         run: |
-          npm pkg set version=1.5.${{ github.run_number }}
+          npm pkg set version=1.6.${{ github.run_number }}
           npm install --no-audit --no-fund
       - name: Desktop smoke test (real Electron window, CSP, IPC, no node access)
         if: ${{ matrix.os == 'ubuntu-latest' }}
@@ -185,5 +186,5 @@ jobs:
           Verify a download: compare with SHA256SUMS.txt, or run `gh attestation verify <file> --repo musman550/girlfriend-automate`.
           Windows and Linux desktop apps update themselves. The Android app has a one-tap "Update check" button.
           NOTES
-          gh release create "v1.5.${{ github.run_number }}" out/* --repo "${{ github.repository }}" \
-            --title "Girlfriend Automate v1.5.${{ github.run_number }}" --notes-file notes.md
+          gh release create "v1.6.${{ github.run_number }}" out/* --repo "${{ github.repository }}" \
+            --title "Girlfriend Automate v1.6.${{ github.run_number }}" --notes-file notes.md
