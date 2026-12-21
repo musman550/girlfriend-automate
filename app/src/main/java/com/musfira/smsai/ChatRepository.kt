@@ -1,6 +1,7 @@
 package com.musfira.smsai
 
 import android.content.Context
+import android.database.Cursor
 import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.Telephony
@@ -35,13 +36,22 @@ object ChatRepository {
         null
     }
 
+    private fun readMessages(c: Cursor): List<ChatMsg> {
+        val list = mutableListOf<ChatMsg>()
+        while (c.moveToNext()) {
+            val body = c.getString(0)?.trim().orEmpty()
+            if (body.isNotEmpty()) list.add(ChatMsg(c.getInt(1) == Telephony.Sms.MESSAGE_TYPE_SENT, body))
+        }
+        return list
+    }
+
     /** Is number ki aakhri [limit] SMS (inbox + sent), purani se nayi tarteeb mein. */
     fun history(context: Context, sender: String, limit: Int = 20): List<ChatMsg> {
         val tail = digits(sender).takeLast(10)
         if (tail.length < 7) return emptyList()
         val out = mutableListOf<ChatMsg>()
         try {
-            val cursor = context.contentResolver.query(
+            val rows = context.contentResolver.query(
                 Telephony.Sms.CONTENT_URI,
                 arrayOf(Telephony.Sms.BODY, Telephony.Sms.TYPE),
                 "${Telephony.Sms.ADDRESS} LIKE ? AND ${Telephony.Sms.TYPE} IN (?, ?)",
@@ -51,14 +61,8 @@ object ChatRepository {
                     Telephony.Sms.MESSAGE_TYPE_SENT.toString()
                 ),
                 "${Telephony.Sms.DATE} DESC LIMIT $limit"
-            )
-            cursor?.use { c ->
-                while (c.moveToNext()) {
-                    val body = c.getString(0)?.trim().orEmpty()
-                    if (body.isEmpty()) continue
-                    out.add(ChatMsg(c.getInt(1) == Telephony.Sms.MESSAGE_TYPE_SENT, body))
-                }
-            }
+            )?.use { readMessages(it) }
+            if (rows != null) out.addAll(rows)
         } catch (e: Exception) {
             // Permission na ho to khaali history
         }
