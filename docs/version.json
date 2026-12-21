@@ -1,27 +1,27 @@
 {
-  "tag": "v1.5.14",
-  "version": "1.5.14",
-  "date": "2026-12-06",
-  "url": "https://github.com/musman550/girlfriend-automate/releases/tag/v1.5.14",
+  "tag": "v1.5.17",
+  "version": "1.5.17",
+  "date": "2026-12-20",
+  "url": "https://github.com/musman550/girlfriend-automate/releases/tag/v1.5.17",
   "assets": {
     "GirlfriendAutomate.apk": {
-      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.14/GirlfriendAutomate.apk",
-      "size": 3090514
+      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.17/GirlfriendAutomate.apk",
+      "size": 3091030
     },
     "GirlfriendAutomate-Windows.exe": {
-      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.14/GirlfriendAutomate-Windows.exe",
-      "size": 122014667
+      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.17/GirlfriendAutomate-Windows.exe",
+      "size": 122017903
     },
     "GirlfriendAutomate-macOS.dmg": {
-      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.14/GirlfriendAutomate-macOS.dmg",
-      "size": 223265548
+      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.17/GirlfriendAutomate-macOS.dmg",
+      "size": 223265669
     },
     "GirlfriendAutomate-Linux.AppImage": {
-      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.14/GirlfriendAutomate-Linux.AppImage",
-      "size": 126265442
+      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.17/GirlfriendAutomate-Linux.AppImage",
+      "size": 126269565
     },
     "SHA256SUMS.txt": {
-      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.14/SHA256SUMS.txt",
+      "url": "https://github.com/musman550/girlfriend-automate/releases/download/v1.5.17/SHA256SUMS.txt",
       "size": 381
     }
   }
